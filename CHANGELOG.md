@@ -3,6 +3,22 @@
 Every version has an English and a Bulgarian list. The app shows the list of
 a new version before it updates, and once after updating.
 
+## 4.28.0 — 2026-12-11
+
+### English
+#### Opens at once
+- No more opening screen: the window shows the working app right away and the first scan runs behind it. In the browser test the app was ready after about 0.3 s instead of about 7.9 s. The title bar can be dragged while it paints.
+- The Focus question comes first; the "what's new" list and the update check wait until it is answered, so nothing stacks on top of it.
+- A smaller page: the opening animation's code and styles are gone.
+- Faster on old PCs: the menu is measured once per frame instead of seven times while starting. With the processor slowed 6 times (a test of an old PC) the app showed after about 2.3 s instead of 3.3 s.
+
+### Български
+#### Отваря се веднага
+- Няма повече начален екран: прозорецът показва работещата програма веднага, а първото сканиране върви отзад. В теста в браузъра програмата беше готова за около 0,3 s вместо за около 7,9 s. Заглавната лента може да се влачи, докато се рисува.
+- Първо идва въпросът за Фокус; списъкът „Какво е новото" и проверката за обновление чакат отговора, за да не се трупат върху него.
+- По-малка страница: кодът и стиловете на началната анимация са махнати.
+- По-бързо на стари компютри: менюто се мери веднъж на кадър, а не седем пъти при стартиране. При процесор, забавен 6 пъти (проба за стар компютър), програмата се показа за около 2,3 s вместо 3,3 s.
+
 ## 4.27.0 — 2026-11-24
 
 ### English
