@@ -3,6 +3,22 @@
 Every version has an English and a Bulgarian list. The app shows the list of
 a new version before it updates, and once after updating.
 
+## 4.28.1 — 2026-12-11
+
+### English
+#### Lighter when idle
+- With the window just open on the start page, the app used about half of the processor time it did before (measured in the browser test: about 46 → 24 ms per second, and 17 → 7 page layouts per second). It matters most on old PCs.
+- The loading shimmer and the menu's marker now move as layers instead of repainting a background on every frame.
+- The live gauges and bars on the start page move only when the value changes visibly (the numbers beside them stay exact), and a little faster.
+- Not measured on Windows itself: the numbers are from Chromium.
+
+### Български
+#### По-леко в покой
+- Когато прозорецът просто стои отворен на началната страница, програмата ползва около два пъти по-малко процесорно време от преди (измерено в теста в браузъра: около 46 → 24 ms за секунда и 17 → 7 оформления на страницата за секунда). Най-много значи на стари компютри.
+- Блясъкът при зареждане и маркерът в менюто вече се движат като слоеве, а не прерисуват фон на всеки кадър.
+- Живите кръгчета и ленти на началната страница се движат само когато стойността се променя видимо (числата до тях остават точни) и малко по-бързо.
+- Не е мерено на самия Windows: числата са от Chromium.
+
 ## 4.28.0 — 2026-12-11
 
 ### English
