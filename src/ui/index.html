@@ -740,6 +740,7 @@ details.lic pre { white-space: pre-wrap; font: 11px/1.5 var(--mono); color: var(
 @keyframes burstRing { 60% { opacity: .8; } to { transform: translate(-50%, -50%) scale(9); opacity: 0; border-width: 1px; } }
 @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
 
+/* ================= Splash ================= */
 
 .nomotion *, .nomotion *::before, .nomotion *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 
@@ -1111,6 +1112,7 @@ details.lic pre { white-space: pre-wrap; font: 11px/1.5 var(--mono); color: var(
   .dt-head > :nth-child(5), .dt-head > :nth-child(6), .dt-row > :nth-child(5), .dt-row > :nth-child(6) { visibility: hidden; }
 }
 
+/* ================= Splash progress ================= */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
@@ -2369,11 +2371,72 @@ h1 { font-size: 25px; letter-spacing: -.025em; }
 .dd-evm .k { display: block; color: var(--faint); font: 11px var(--mono); margin-bottom: 3px; }
 @media (max-width: 1080px) { .dd-nv { grid-template-columns: repeat(3, minmax(0, 1fr)); } .drive-row { grid-template-columns: 44px minmax(0, 1fr) 150px 170px; } }
 
-/* 4.28: no opening screen — the window shows the working app at once; the title bar stays usable while the first paint is made */
-body.booting .winbar, body.booting .shell { opacity: 0; pointer-events: none; }
-body.booting .winbar { pointer-events: auto; }
-body:not(.booting) .winbar, body:not(.booting) .shell { animation: bootIn .18s ease-out; }
-@keyframes bootIn { from { opacity: 0; } }
+/* ================= 3.6: the opening — the logo is the progress bar (it fills with liquid as the
+   real scan goes), then it flies into the title bar while the app opens out of it like an iris.
+   Motion is transform / opacity / clip-path only. */
+body.booting #brand .logo, body.booting #brand .brand-name { opacity: 0; }
+.splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; color: #e8edf5; pointer-events: none; }
+.splash.live { pointer-events: auto; }
+.sp-bg { position: absolute; inset: 0; background: #0b0f19; overflow: hidden; }
+.sp-aura { position: absolute; left: 50%; top: 44%; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(70, 190, 154, .2), rgba(70, 190, 154, .11) 25%, rgba(70, 190, 154, .05) 48%, rgba(70, 190, 154, .015) 70%, transparent 100%);
+  opacity: 0; transform: scale(.7); animation: spAura 2s var(--expo) .05s forwards; }
+@keyframes spAura { to { opacity: 1; transform: none; } }
+.sp-grid { position: absolute; inset: -40px; opacity: 0; animation: spGridIn 2.4s var(--expo) .2s forwards;
+  background-image: radial-gradient(rgba(var(--fg-rgb), .09) 1px, transparent 1.4px); background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(closest-side at 50% 44%, #000, transparent 75%); mask-image: radial-gradient(closest-side at 50% 44%, #000, transparent 75%); }
+@keyframes spGridIn { from { opacity: 0; transform: scale(1.08); } to { opacity: .55; transform: none; } }
+.sp-center { position: relative; display: flex; flex-direction: column; align-items: center; }
+.sp-logo { position: relative; width: 150px; height: 150px; will-change: transform; }
+.sp-logo > * { position: absolute; left: 50%; top: 50%; }
+.sp-mark { margin: -75px 0 0 -75px; }
+.sp-mark { width: 150px; height: 150px; overflow: visible; filter: drop-shadow(0 18px 40px rgba(70, 190, 154, .32)); }
+.sp-base path { fill: #131b2a; }
+.sp-outline path { fill: none; stroke: rgba(205, 255, 236, .7); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 100 100; stroke-dashoffset: 100;
+  animation: spDraw 1.25s var(--expo) both, spOutlineDim 1s ease 1.6s forwards; }
+.sp-outline path:nth-child(2) { animation-delay: .12s, 1.7s; } .sp-outline path:nth-child(3) { animation-delay: .24s, 1.8s; }
+@keyframes spDraw { to { stroke-dashoffset: 0; } }
+@keyframes spOutlineDim { to { stroke: rgba(205, 255, 236, .16); } }
+.sp-level { transform: translateY(400px); transition: transform .8s var(--expo); }
+.sp-wave { animation: spWave 2.6s linear infinite; }
+.sp-wave.back { animation-duration: 3.9s; animation-direction: reverse; opacity: .45; }
+@keyframes spWave { from { transform: translateX(0); } to { transform: translateX(-346px); } }
+.sp-bub { fill: rgba(var(--fg-rgb), .55); animation: spBub 2.8s ease-in infinite; }
+.sp-bub:nth-of-type(2) { animation-delay: .9s; animation-duration: 3.4s; } .sp-bub:nth-of-type(3) { animation-delay: 1.7s; animation-duration: 2.4s; }
+@keyframes spBub { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-250px); opacity: 0; } }
+.sp-shock { width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; border: 2px solid rgba(127, 240, 200, .8); opacity: 0; pointer-events: none; }
+.sp-flash { width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(closest-side, rgba(220, 255, 242, .55), rgba(70, 190, 154, .18) 50%, transparent 72%); }
+.sp-name { margin-top: 30px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; transform-origin: left top; animation: spTrack 1.3s var(--expo) .35s both; }
+@keyframes spTrack { from { opacity: 0; letter-spacing: .45em; filter: blur(10px); } to { opacity: 1; letter-spacing: -.02em; filter: blur(0); } }
+.sp-by { margin-top: 6px; font-size: 12.5px; color: #7d8799; font-weight: 500; animation: spUp .9s var(--expo) .8s both; }
+.sp-meter { margin-top: 26px; display: flex; flex-direction: column; align-items: center; animation: spUp .9s var(--expo) .95s both; }
+.sp-pct { display: flex; align-items: baseline; gap: 2px; font-variant-numeric: tabular-nums; }
+.sp-pct b { font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1; min-width: 2ch; text-align: right; }
+.sp-pct span { font-size: 14px; font-weight: 600; color: #7d8799; }
+.splash-step { margin-top: 10px; min-height: 18px; font-size: 12.5px; color: #8b95a7; text-align: center; max-width: 380px; }
+@keyframes spUp { from { opacity: 0; transform: translateY(12px); } }
+/* full: the surface settles, a shock ring and a flash, the words step back */
+.splash.full .sp-wave { animation-play-state: paused; }
+.splash.full .sp-outline path { animation: none; stroke-dashoffset: 0; stroke: rgba(205, 255, 236, .9); transition: stroke 1s ease; }
+.splash.full .sp-shock { animation: spShock .9s var(--expo) forwards; }
+.splash.full .sp-shock.s2 { animation-delay: .12s; }
+.splash.full .sp-flash { animation: spFlash .8s var(--expo) forwards; }
+.splash.full .sp-mark { animation: spPop .7s var(--expo); }
+.splash.full .sp-meter, .splash.full .sp-by { opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .5s var(--expo); }
+@keyframes spShock { 0% { opacity: .9; transform: scale(.7); } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes spFlash { 0% { opacity: 0; transform: scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes spPop { 35% { transform: scale(1.07); } }
+/* fly: the background lets the app through */
+.splash.fly .sp-bg { opacity: 0; transition: opacity .75s var(--quint) .15s; }
+.splash.fly .sp-outline { opacity: 0; transition: opacity .4s ease; }
+/* the app comes in behind: the menu one by one, the page's cards after */
+body.boot-in .nav > button, body.boot-in .nav-group { animation: navIn .7s var(--expo) both; animation-delay: calc(140ms + var(--bi, 0) * 22ms); }
+@keyframes navIn { from { opacity: 0; transform: translateX(-14px); } }
+body.boot-land #brand .logo { animation: brandLand .6s var(--expo); }
+@keyframes brandLand { 0% { transform: scale(1.35); } 100% { transform: none; } }
+.splash.quick { opacity: 0; transition: opacity .35s ease; }
+/* the trail behind the flying mark */
+.sp-ghost { position: fixed; background: var(--logo) center / contain no-repeat; pointer-events: none; will-change: transform, opacity; }
 /* 4.8: polish across the app */
 ::selection { background: rgba(var(--blue-rgb), .35); }
 :where(button, a, input, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--blue-light); outline-offset: 2px; }
@@ -2776,6 +2839,7 @@ body.compact .item { padding-top: 10px; padding-bottom: 10px; }
 :root[data-theme="light"] .winbar, :root[data-theme="light"] .brand-name { color: var(--text); }
 :root[data-theme="light"] .page.scrolled > .head::after { background: linear-gradient(180deg, rgba(15, 20, 30, .08), transparent); }
 :root[data-theme="light"] .toast, :root[data-theme="light"] .modal, :root[data-theme="light"] .sheet, :root[data-theme="light"] .pal, :root[data-theme="light"] .tip { background: #ffffff; color: var(--text); box-shadow: 0 24px 60px -24px rgba(15, 20, 30, .35), 0 0 0 1px var(--edge); }
+:root[data-theme="light"] .splash { color: #e8edf5; }
 :root[data-theme="light"] ::selection { color: var(--text); }
 :root[data-theme="light"] :is(.bn-bal .vd.info, .bn-card .t svg, .bn-note.info .ic, .bn-recs li.info::before, .bn-vh.info .ic, .ck-card.info .ic, .ck-sec .n, .console .hd, .da-vol.folder .letter, .db-cat h3 .n, .df-step .df-n, .dh-ic, .dns-av svg, .ds-top .big, .dt-row .nm svg, .easy-tile .t svg, .empty-art .art, .gl .k svg, .gm-ic, .hc-io .up svg, .head-ico, .hh-art, .hm-ic, .hm-quick .qi, .hm-quick button:hover .qgo, .i-ico, .jd-ic, .net-c .ic, .nm-hint > svg, .pal-it .pi, .qf-ic, .r-ico, .rate-ask .ra-ic, .rc-row .ico2, .si-card .ic, .td-row .fic, .tr .fic, .un-ic, details.lic summary) { color: var(--blue-light); }
 :root[data-theme="light"] .big { color: var(--text); }
@@ -2853,6 +2917,30 @@ body.nav-mini .nav-g:not([hidden]) { font-size: 0 !important; padding: 0 !import
 </head>
 <body class="booting">
 <div class="rate-ask" id="rateAsk" role="alertdialog" hidden></div>
+<div class="splash live" id="splash" role="progressbar" aria-label="xKi4o Cleaner" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="sp-bg" aria-hidden="true"><i class="sp-aura"></i><i class="sp-grid"></i></div>
+  <div class="sp-center">
+    <div class="sp-logo" id="spLogo" aria-hidden="true">
+      <i class="sp-flash"></i><i class="sp-shock"></i><i class="sp-shock s2"></i>
+      <svg class="sp-mark" id="spMark" viewBox="47.2 27.2 346.7 346.7">
+        <defs>
+          <clipPath id="spClipW"><path d="M60 73L143 73L258 187L143 301L60 301L175 187Z"/><path d="M297 73L381 73L275 179L232 137Z"/></clipPath>
+          <clipPath id="spClipG"><path d="M350 190C305 199 268 214 240 243L186 302L252 302C261 302 267 299 273 294C292 315 313 328 340 328L379 328L305 252Z"/></clipPath>
+          <linearGradient id="spLiqW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dfe9"/></linearGradient>
+          <linearGradient id="spLiqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fe6bd"/><stop offset="1" stop-color="#2fa983"/></linearGradient>
+        </defs>
+        <g class="sp-base"><path d="M60 73L143 73L258 187L143 301L60 301L175 187Z"/><path d="M297 73L381 73L275 179L232 137Z"/><path d="M350 190C305 199 268 214 240 243L186 302L252 302C261 302 267 299 273 294C292 315 313 328 340 328L379 328L305 252Z"/></g>
+        <g clip-path="url(#spClipW)"><g class="sp-level"><path class="sp-wave back" fill="#c5ccd8" d="M-60 -7.0 L-54 -7.0 L-48 -6.8 L-42 -6.4 L-36 -5.8 L-30 -5.1 L-24 -4.3 L-18 -3.3 L-12 -2.2 L-6 -1.1 L0 0.0 L6 1.1 L12 2.2 L18 3.3 L24 4.3 L30 5.1 L36 5.8 L42 6.4 L48 6.8 L54 7.0 L60 7.0 L66 6.8 L72 6.5 L78 6.0 L84 5.3 L90 4.5 L96 3.5 L102 2.5 L108 1.4 L114 0.3 L120 -0.9 L126 -2.0 L132 -3.0 L138 -4.0 L144 -4.9 L150 -5.6 L156 -6.2 L162 -6.7 L168 -6.9 L174 -7.0 L180 -6.9 L186 -6.6 L192 -6.1 L198 -5.5 L204 -4.7 L210 -3.8 L216 -2.8 L222 -1.7 L228 -0.6 L234 0.6 L240 1.7 L246 2.8 L252 3.8 L258 4.7 L264 5.5 L270 6.1 L276 6.6 L282 6.9 L288 7.0 L294 6.9 L300 6.7 L306 6.2 L312 5.6 L318 4.9 L324 4.0 L330 3.0 L336 2.0 L342 0.9 L348 -0.3 L354 -1.4 L360 -2.5 L366 -3.5 L372 -4.5 L378 -5.3 L384 -6.0 L390 -6.5 L396 -6.8 L402 -7.0 L408 -7.0 L414 -6.8 L420 -6.4 L426 -5.8 L432 -5.1 L438 -4.3 L444 -3.3 L450 -2.2 L456 -1.1 L462 -0.0 L468 1.1 L474 2.2 L480 3.3 L486 4.3 L492 5.1 L498 5.8 L504 6.4 L510 6.8 L516 7.0 L522 7.0 L528 6.8 L534 6.5 L540 6.0 L546 5.3 L552 4.5 L558 3.5 L564 2.5 L570 1.4 L576 0.3 L582 -0.9 L588 -2.0 L594 -3.0 L600 -4.0 L606 -4.9 L612 -5.6 L618 -6.2 L624 -6.7 L630 -6.9 L636 -7.0 L642 -6.9 L648 -6.6 L654 -6.1 L660 -5.5 L666 -4.7 L672 -3.8 L678 -2.8 L684 -1.7 L690 -0.6 L696 0.6 L702 1.7 L708 2.8 L714 3.8 L720 4.7 L726 5.5 L732 6.1 L738 6.6 L744 6.9 L750 7.0 L756 6.9 L762 6.7 L768 6.2 L774 5.6 L780 4.9 L786 4.0 L792 3.0 L798 2.0 L804 0.9 L810 -0.3 L816 -1.4 L822 -2.5 L828 -3.5 L834 -4.5 L840 -5.3 L840 460 L-60 460Z"/><path class="sp-wave" fill="url(#spLiqW)" d="M-60 -7.4 L-54 -8.3 L-48 -8.9 L-42 -9.0 L-36 -8.7 L-30 -8.0 L-24 -6.9 L-18 -5.5 L-12 -3.8 L-6 -1.9 L0 0.0 L6 1.9 L12 3.8 L18 5.5 L24 6.9 L30 8.0 L36 8.7 L42 9.0 L48 8.9 L54 8.3 L60 7.4 L66 6.1 L72 4.5 L78 2.7 L84 0.8 L90 -1.1 L96 -3.0 L102 -4.8 L108 -6.3 L114 -7.6 L120 -8.4 L126 -8.9 L132 -9.0 L138 -8.6 L144 -7.8 L150 -6.7 L156 -5.2 L162 -3.5 L168 -1.6 L174 0.3 L180 2.3 L186 4.1 L192 5.7 L198 7.1 L204 8.1 L210 8.8 L216 9.0 L222 8.8 L228 8.2 L234 7.2 L240 5.9 L246 4.2 L252 2.4 L258 0.5 L264 -1.5 L270 -3.3 L276 -5.1 L282 -6.6 L288 -7.7 L294 -8.5 L300 -9.0 L306 -8.9 L312 -8.5 L318 -7.7 L324 -6.5 L330 -4.9 L336 -3.2 L342 -1.3 L348 0.7 L354 2.6 L360 4.4 L366 6.0 L372 7.3 L378 8.3 L384 8.8 L390 9.0 L396 8.7 L402 8.1 L408 7.0 L414 5.6 L420 3.9 L426 2.1 L432 0.2 L438 -1.8 L444 -3.7 L450 -5.3 L456 -6.8 L462 -7.9 L468 -8.6 L474 -9.0 L480 -8.9 L486 -8.4 L492 -7.5 L498 -6.2 L504 -4.7 L510 -2.9 L516 -1.0 L522 1.0 L528 2.9 L534 4.7 L540 6.2 L546 7.5 L552 8.4 L558 8.9 L564 9.0 L570 8.6 L576 7.9 L582 6.8 L588 5.3 L594 3.7 L600 1.8 L606 -0.2 L612 -2.1 L618 -3.9 L624 -5.6 L630 -7.0 L636 -8.1 L642 -8.7 L648 -9.0 L654 -8.8 L660 -8.3 L666 -7.3 L672 -6.0 L678 -4.4 L684 -2.6 L690 -0.7 L696 1.3 L702 3.2 L708 4.9 L714 6.5 L720 7.7 L726 8.5 L732 8.9 L738 9.0 L744 8.5 L750 7.7 L756 6.6 L762 5.1 L768 3.3 L774 1.5 L780 -0.5 L786 -2.4 L792 -4.2 L798 -5.9 L804 -7.2 L810 -8.2 L816 -8.8 L822 -9.0 L828 -8.8 L834 -8.1 L840 -7.1 L840 460 L-60 460Z"/></g></g>
+        <g clip-path="url(#spClipG)"><g class="sp-level"><path class="sp-wave back" fill="#1e8f69" d="M-60 -7.0 L-54 -7.0 L-48 -6.8 L-42 -6.4 L-36 -5.8 L-30 -5.1 L-24 -4.3 L-18 -3.3 L-12 -2.2 L-6 -1.1 L0 0.0 L6 1.1 L12 2.2 L18 3.3 L24 4.3 L30 5.1 L36 5.8 L42 6.4 L48 6.8 L54 7.0 L60 7.0 L66 6.8 L72 6.5 L78 6.0 L84 5.3 L90 4.5 L96 3.5 L102 2.5 L108 1.4 L114 0.3 L120 -0.9 L126 -2.0 L132 -3.0 L138 -4.0 L144 -4.9 L150 -5.6 L156 -6.2 L162 -6.7 L168 -6.9 L174 -7.0 L180 -6.9 L186 -6.6 L192 -6.1 L198 -5.5 L204 -4.7 L210 -3.8 L216 -2.8 L222 -1.7 L228 -0.6 L234 0.6 L240 1.7 L246 2.8 L252 3.8 L258 4.7 L264 5.5 L270 6.1 L276 6.6 L282 6.9 L288 7.0 L294 6.9 L300 6.7 L306 6.2 L312 5.6 L318 4.9 L324 4.0 L330 3.0 L336 2.0 L342 0.9 L348 -0.3 L354 -1.4 L360 -2.5 L366 -3.5 L372 -4.5 L378 -5.3 L384 -6.0 L390 -6.5 L396 -6.8 L402 -7.0 L408 -7.0 L414 -6.8 L420 -6.4 L426 -5.8 L432 -5.1 L438 -4.3 L444 -3.3 L450 -2.2 L456 -1.1 L462 -0.0 L468 1.1 L474 2.2 L480 3.3 L486 4.3 L492 5.1 L498 5.8 L504 6.4 L510 6.8 L516 7.0 L522 7.0 L528 6.8 L534 6.5 L540 6.0 L546 5.3 L552 4.5 L558 3.5 L564 2.5 L570 1.4 L576 0.3 L582 -0.9 L588 -2.0 L594 -3.0 L600 -4.0 L606 -4.9 L612 -5.6 L618 -6.2 L624 -6.7 L630 -6.9 L636 -7.0 L642 -6.9 L648 -6.6 L654 -6.1 L660 -5.5 L666 -4.7 L672 -3.8 L678 -2.8 L684 -1.7 L690 -0.6 L696 0.6 L702 1.7 L708 2.8 L714 3.8 L720 4.7 L726 5.5 L732 6.1 L738 6.6 L744 6.9 L750 7.0 L756 6.9 L762 6.7 L768 6.2 L774 5.6 L780 4.9 L786 4.0 L792 3.0 L798 2.0 L804 0.9 L810 -0.3 L816 -1.4 L822 -2.5 L828 -3.5 L834 -4.5 L840 -5.3 L840 460 L-60 460Z"/><path class="sp-wave" fill="url(#spLiqG)" d="M-60 -7.4 L-54 -8.3 L-48 -8.9 L-42 -9.0 L-36 -8.7 L-30 -8.0 L-24 -6.9 L-18 -5.5 L-12 -3.8 L-6 -1.9 L0 0.0 L6 1.9 L12 3.8 L18 5.5 L24 6.9 L30 8.0 L36 8.7 L42 9.0 L48 8.9 L54 8.3 L60 7.4 L66 6.1 L72 4.5 L78 2.7 L84 0.8 L90 -1.1 L96 -3.0 L102 -4.8 L108 -6.3 L114 -7.6 L120 -8.4 L126 -8.9 L132 -9.0 L138 -8.6 L144 -7.8 L150 -6.7 L156 -5.2 L162 -3.5 L168 -1.6 L174 0.3 L180 2.3 L186 4.1 L192 5.7 L198 7.1 L204 8.1 L210 8.8 L216 9.0 L222 8.8 L228 8.2 L234 7.2 L240 5.9 L246 4.2 L252 2.4 L258 0.5 L264 -1.5 L270 -3.3 L276 -5.1 L282 -6.6 L288 -7.7 L294 -8.5 L300 -9.0 L306 -8.9 L312 -8.5 L318 -7.7 L324 -6.5 L330 -4.9 L336 -3.2 L342 -1.3 L348 0.7 L354 2.6 L360 4.4 L366 6.0 L372 7.3 L378 8.3 L384 8.8 L390 9.0 L396 8.7 L402 8.1 L408 7.0 L414 5.6 L420 3.9 L426 2.1 L432 0.2 L438 -1.8 L444 -3.7 L450 -5.3 L456 -6.8 L462 -7.9 L468 -8.6 L474 -9.0 L480 -8.9 L486 -8.4 L492 -7.5 L498 -6.2 L504 -4.7 L510 -2.9 L516 -1.0 L522 1.0 L528 2.9 L534 4.7 L540 6.2 L546 7.5 L552 8.4 L558 8.9 L564 9.0 L570 8.6 L576 7.9 L582 6.8 L588 5.3 L594 3.7 L600 1.8 L606 -0.2 L612 -2.1 L618 -3.9 L624 -5.6 L630 -7.0 L636 -8.1 L642 -8.7 L648 -9.0 L654 -8.8 L660 -8.3 L666 -7.3 L672 -6.0 L678 -4.4 L684 -2.6 L690 -0.7 L696 1.3 L702 3.2 L708 4.9 L714 6.5 L720 7.7 L726 8.5 L732 8.9 L738 9.0 L744 8.5 L750 7.7 L756 6.6 L762 5.1 L768 3.3 L774 1.5 L780 -0.5 L786 -2.4 L792 -4.2 L798 -5.9 L804 -7.2 L810 -8.2 L816 -8.8 L822 -9.0 L828 -8.8 L834 -8.1 L840 -7.1 L840 460 L-60 460Z"/>
+          <circle class="sp-bub" cx="300" cy="300" r="5"/><circle class="sp-bub" cx="335" cy="320" r="3.5"/><circle class="sp-bub" cx="262" cy="290" r="4"/></g></g>
+        <g class="sp-outline"><path pathLength="100" d="M60 73L143 73L258 187L143 301L60 301L175 187Z"/><path pathLength="100" d="M297 73L381 73L275 179L232 137Z"/><path pathLength="100" d="M350 190C305 199 268 214 240 243L186 302L252 302C261 302 267 299 273 294C292 315 313 328 340 328L379 328L305 252Z"/></g>
+      </svg>
+    </div>
+    <div class="sp-name" id="spName">xKi4o Cleaner</div>
+    <div class="sp-by">by xKi4o</div>
+    <div class="sp-meter"><div class="sp-pct" aria-hidden="true"><b id="spPct">0</b><span>%</span></div><div class="splash-step" id="splashStep"></div></div>
+  </div>
+</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="gGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#b47cff"/><stop offset=".5" stop-color="#2a9dff"/><stop offset="1" stop-color="#3ee8b0"/></linearGradient>
@@ -4002,7 +4090,8 @@ bg: {
   "it.amdinstallers.d": "Разархивирани инсталатори в C:\\AMD и логове в C:\\Intel\\Logs",
   "nav.startup": "Стартиране", "nav.disk": "Анализ на диска", "clean.failed": "Почистването не тръгна: {0}", "clean.failedT": "Почистването спря с грешка — виж реда под бутоните",
   "clean.lost": "връзката с почистването се загуби. Сканирай отново и опитай пак.", "status.secs": "({0})", "status.working": "Работи…",
-  "status.rp": "Създава се точка за възстановяване — обикновено отнема до 1–2 минути…",   "sp.scan": "Сканирам категориите — {0} от {1}", "tw.st.on": "Включен",
+  "status.rp": "Създава се точка за възстановяване — обикновено отнема до 1–2 минути…", "sp.admin": "Проверявам правата и системата…", "sp.scan0": "Търся какво може да се почисти…",
+  "sp.scan": "Сканирам категориите — {0} от {1}", "sp.ready": "Готово — {0} за почистване", "sp.later": "Сканирането продължава в прозореца…", "tw.st.on": "Включен",
   "tw.st.off": "Изключен", "tw.st.drift": "Променен външно", "tw.st.reboot": "Изисква рестарт", "tw.st.err": "Грешка", "tw.st.na": "Недостъпен",
   "tw.stT.on": "Приложен и проверен в Windows.", "tw.stT.off": "Не е приложен или е върнат.",
   "tw.stT.drift": "Настройката се различава от това, което беше зададено — променена е от друга програма или от Windows.",
@@ -5341,7 +5430,9 @@ en: {
   "it.amdinstallers.d": "Unpacked installers in C:\\AMD and logs in C:\\Intel\\Logs",
   "nav.startup": "Startup", "nav.disk": "Disk Analyzer", "clean.failed": "The cleaning did not start: {0}",
   "clean.failedT": "The cleaning stopped with an error — see the line under the buttons", "clean.lost": "the connection to the cleaning was lost. Scan again and retry.",
-  "status.secs": "({0})", "status.working": "Working…", "status.rp": "Creating a restore point — this usually takes up to 1–2 minutes…",   "sp.scan": "Scanning categories — {0} of {1}",   "tw.st.on": "On", "tw.st.off": "Off", "tw.st.drift": "Changed elsewhere", "tw.st.reboot": "Needs a restart", "tw.st.err": "Error", "tw.st.na": "Not available",
+  "status.secs": "({0})", "status.working": "Working…", "status.rp": "Creating a restore point — this usually takes up to 1–2 minutes…", "sp.admin": "Checking rights and the system…",
+  "sp.scan0": "Looking for what can be cleaned…", "sp.scan": "Scanning categories — {0} of {1}", "sp.ready": "Ready — {0} to clean", "sp.later": "The scan goes on in the window…",
+  "tw.st.on": "On", "tw.st.off": "Off", "tw.st.drift": "Changed elsewhere", "tw.st.reboot": "Needs a restart", "tw.st.err": "Error", "tw.st.na": "Not available",
   "tw.stT.on": "Applied and checked in Windows.", "tw.stT.off": "Not applied, or restored.",
   "tw.stT.drift": "The setting differs from what was set — another app or Windows changed it.", "tw.stT.reboot": "Saved, takes effect after a restart.",
   "tw.stT.err": "The last operation did not finish — see the message.", "tw.stT.na": "Does not apply to this PC.", "tw.b.legacy": "removed",
@@ -6909,6 +7000,8 @@ function toTray() {
     e.preventDefault();
   };
   bar.addEventListener("mousedown", grab);
+  // 4.25: the loading screen covers the title bar — it moves the window too
+  const sp = $("#splash"); if (sp) sp.addEventListener("mousedown", grab);
   window.addEventListener("mousemove", e => {
     if (!down) return;
     if (!(e.buttons & 1)) { down = null; return; }
@@ -7493,7 +7586,7 @@ function updateNotices() {
 let scanT0 = 0;
 function analyze() {
   if (S.busy || jobOf("scan")) return;
-  jobAdd({ kind: "scan", page: "clean", title: t("job.scan"), quiet: !S.booted,
+  jobAdd({ kind: "scan", page: "clean", title: t("job.scan"), quiet: !SPL.hidden,
     onWait: () => { setBusy(true); $("#cleanStatus").textContent = t("job.waitFor", JOBS.cur ? JOBS.cur.title : ""); },
     onDrop: () => { setBusy(false); $("#cleanStatus").textContent = ""; },
     run: job => new Promise(res => { job.done = res; analyzeRun(); }) });
@@ -7506,11 +7599,11 @@ function analyzeRun() {
   const pr = $("#cleanProg"); pr.hidden = false; pr.className = "hero-prog indet";
   renderCards(); renderRows(); drawHero();
   scanT0 = performance.now();
-  const fail = () => { S.scanning = false; S.analyzed = true; setBusy(false); pr.hidden = true; $("#cleanStatus").textContent = t("status.busy"); renderCards(); renderRows(); jobFinish("scan", "error"); };
+  const fail = () => { S.scanning = false; S.analyzed = true; setBusy(false); pr.hidden = true; $("#cleanStatus").textContent = t("status.busy"); renderCards(); renderRows(); maybeHideSplash(true); jobFinish("scan", "error"); };
   api.startAnalyze().then(ok => { if (ok === false) fail(); }).catch(fail);
 }
-on("item", d => { S.data[d.id] = d; scanJobText(Object.keys(S.data).length); });
-function scanJobText(n) { const tot = S.scanTotal || GROUPS.reduce((k, g) => k + g.items.length, 0); jobText("scan", t("sp.scan", Math.min(n, tot), tot), n / Math.max(1, tot) * 100); }
+on("item", d => { S.data[d.id] = d; splashItem(); scanJobText(Object.keys(S.data).length); });
+function scanJobText(n) { const tot = SPL.total || GROUPS.reduce((k, g) => k + g.items.length, 0); jobText("scan", t("sp.scan", Math.min(n, tot), tot), n / Math.max(1, tot) * 100); }
 function applyChoices() {
   for (const g of GROUPS) for (const id of g.items) {
     const c = S.settings.choices[id];
@@ -7526,6 +7619,7 @@ function analyzeDone(d) {
   renderCards(); renderRows();
   if (!S.quietScan) $("#cleanStatus").textContent = t("status.scanDone", secs((performance.now() - scanT0) / 1000));
   S.quietScan = false;
+  maybeHideSplash();
   jobFinish("scan", "ok", S.total ? t("job.scanRes", fmt(S.total)) : t("hero.none"));
   if (S.page === "home") renderHome();
   if (!S.autoDiskTried) { S.autoDiskTried = true; whenShown(15 * 60e3, () => setTimeout(daAutoStart, 900)); } // in the tray: not right at sign-in
@@ -7785,7 +7879,59 @@ setInterval(async () => {
 }, 3000);
 function secsClock(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
-on("analyze-start", d => { S.scanTotal = d.total || 0; });
+/* ---- splash: follows the real first scan with an organic percent ----
+   target: how far the scan is; cap: never ahead of the show's length; the shown value walks
+   toward them in small, uneven steps (sometimes a pause, sometimes a jump) and never goes back */
+const SPL = { total: 0, got: 0, hidden: false, target: 0, shown: 0, timer: 0, out: false };
+// the splash's length: under 2 seconds in all (quick in the page tests: ?fastsplash=1)
+const SPL_FAST = /[?&]fastsplash=1/.test(location.search), SPL_MIN = SPL_FAST ? 250 : 450, SPL_MAX = SPL_FAST ? 1500 : 700;
+function splashPaint(p) {
+  const sp = $("#splash"); if (!sp) return;
+  p = Math.max(0, Math.min(100, p));
+  // the liquid's surface: below the mark when empty (400), above it when full (12)
+  const y = (400 - p / 100 * 388).toFixed(1);
+  sp.querySelectorAll(".sp-level").forEach(g => { g.style.transform = `translateY(${y}px)`; });
+  const pct = $("#spPct"); if (pct) pct.textContent = String(Math.round(p));
+  if (SPL.got && SPL.tot && p < 100) { const st = $("#splashStep"); if (st) st.textContent = t("sp.scan", Math.max(1, Math.min(SPL.got, Math.round((p - 22) / 74 * SPL.tot))), SPL.tot); }
+  sp.setAttribute("aria-valuenow", String(Math.round(p)));
+}
+function splashTick() {
+  clearTimeout(SPL.timer);
+  if (SPL.out || !$("#splash")) return;
+  const el = performance.now() - BOOT, cap = SPL.hidden ? 100 : Math.min(99, 3 + 96 * Math.min(1, el / SPL_MIN));
+  const lim = Math.min(SPL.target, cap);
+  if (SPL.shown < lim) {
+    // most steps cover a part of the way left, some pause, some jump
+    const gap = lim - SPL.shown, r = Math.random();
+    const step = r < .12 ? 0 : r < .86 ? Math.max(.8, gap * (.16 + Math.random() * .22)) : gap * (.45 + Math.random() * .3);
+    SPL.shown = Math.min(lim, SPL.shown + step);
+    splashPaint(SPL.shown);
+  }
+  SPL.timer = setTimeout(splashTick, SPL_FAST ? 25 : 100 + Math.random() * 180);
+}
+function splashStep(text, pct) {
+  const st = $("#splashStep");
+  if (!st || SPL.hidden) return;
+  st.textContent = text;
+  if (pct != null) { SPL.target = Math.max(SPL.target, Math.min(100, pct)); if (!SPL.timer) splashTick(); }
+}
+on("analyze-start", d => { SPL.total = d.total || 0; SPL.got = 0; });
+function splashItem() {
+  if (SPL.hidden) return;
+  SPL.got++;
+  const tot = SPL.tot = SPL.total || GROUPS.reduce((n, g) => n + g.items.length, 0);
+  splashStep(t("sp.scan", Math.max(1, Math.min(SPL.got, Math.round((SPL.shown - 22) / 74 * tot))), tot), 26 + 70 * Math.min(1, SPL.got / Math.max(1, tot)));
+}
+function maybeHideSplash(force) {
+  if (SPL.hidden) return;
+  const el = performance.now() - BOOT;
+  if (force || (S.analyzed && el >= SPL_MIN - 500)) {
+    SPL.got = 0;
+    splashStep(S.analyzed ? t("sp.ready", fmt(S.total || 0)) : t("sp.later"), 100);
+    SPL.hidden = true;
+    setTimeout(() => hideSplash(), S.analyzed ? 260 : 120);
+  } else if (S.analyzed) setTimeout(() => maybeHideSplash(), SPL_MIN - 500 - el + 10);
+}
 
 /* ---- large dialog ("sheet") ---- */
 let sheetCancel = null;
@@ -14922,6 +15068,7 @@ function renderRegsTab(sec) {
 
 async function init() {
   paintIcons();
+  splashStep("", 6);
   try {
     const st = (await api.getSettings()) || {};
     const s = S.settings;
@@ -14975,6 +15122,7 @@ async function init() {
     if (!Array.isArray(s.mem.regions)) s.mem.regions = MEM_REGIONS.filter(r => r.def).map(r => r.id);
   } catch (e) {}
   L = S.settings.lang;
+  splashStep(t("sp.admin"), 14);
   $("#rpToggle").checked = S.settings.restorePoint;
   $("#rpKeepToggle").checked = S.settings.rpKeep !== false;
   $("#forceToggle").checked = S.settings.forceClose !== false;
@@ -15000,7 +15148,7 @@ async function init() {
   if (S.themeMoved) storeSettings();
   applyLang();
   applyDensity(); navFavInit(); navMiniApply();
-  requestAnimationFrame(() => requestAnimationFrame(bootDone)); // painted once: show the app
+  splashStep(t("sp.scan0"), 22);
   if (!S.page) S.page = "home";
   // started hidden (in the tray, at sign-in): the heavy reads wait until the
   // window is opened or the PC has had a few minutes, so sign-in stays fast
@@ -15015,12 +15163,13 @@ async function init() {
   requestAnimationFrame(moveNav);
   api.winReady().then(paintWin).catch(() => {});
   pageDiag("boot");
+  setTimeout(() => maybeHideSplash(true), SPL_MAX); // never longer: the scan goes on in the window
   whenShown(240e3, () => setTimeout(diskHealthWarn, 9000)); // warn early about a disk in trouble
   setTimeout(async () => {
     try { GM.st = await api.gameState(); } catch (e) {}
     paintGameNav();
     if (GM.st && GM.st.active) toast(t("gm.stillOn"), "gamepad", "info", { label: t("gm.open"), run: () => go("game") });
-  }, 3000);
+  }, SPL_FAST ? 4500 : 3000);
 }
 const BOOT = performance.now();
 addEventListener("blur", () => document.documentElement.classList.add("away"));
@@ -15038,24 +15187,91 @@ function whenShown(ms, f) {
 // what the page sees, for the Windows tests (the app writes it to stderr)
 let diagRaf = 0;
 function pageDiag(why) {
-  try { api.winDiag({ why, vis: document.visibilityState, frames: diagRaf, body: document.body.className, nav: $$(".nav > button").length, w: innerWidth, h: innerHeight, t: Math.round(performance.now() - BOOT) }).catch(() => {}); } catch (e) {}
+  try { api.winDiag({ why, vis: document.visibilityState, frames: diagRaf, splash: !!$("#splash"), body: document.body.className, nav: $$(".nav > button").length, w: innerWidth, h: innerHeight, t: Math.round(performance.now() - BOOT) }).catch(() => {}); } catch (e) {}
   requestAnimationFrame(() => diagRaf++); // counts only while frames are made
 }
 document.addEventListener("visibilitychange", () => pageDiag("vis"));
 setInterval(() => { if (performance.now() - BOOT < 90000) pageDiag("tick"); }, 5000);
-// the window is shown at once; the Focus question comes first, then news and the update check
-function bootDone() {
-  if (S.booted) return;
+// the finale: full → the logo and the name fly into the title bar → the app opens out of the logo
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function bootDone(sp) {
+  document.body.classList.remove("booting", "boot-in");
   S.booted = true;
-  document.body.classList.remove("booting");
   if (S.settings.askPurpose !== false) setTimeout(askPurpose, 250); else bootLate();
+  ["#winbar", ".shell"].forEach(q => { const e = $(q); if (e) { e.style.clipPath = ""; e.style.willChange = ""; } });
+  if (sp) sp.remove();
 }
 let bootLated = false;
 function bootLate() {
   if (bootLated) return; bootLated = true;
   setTimeout(async () => { await maybeShowNews(); if (S.settings.updates !== false) updCheck(false); }, 1200);
 }
-setTimeout(bootDone, 4000); // rAF waits while the window starts hidden in the tray, and init may throw
+async function splashFinale(sp) {
+  const logo = $("#spLogo"), mark = $("#spMark"), name = $("#spName");
+  const tLogo = $("#brand .logo"), tName = $("#brand .brand-name");
+  sp.classList.add("full");
+  await wait(150);
+  const a = mark.getBoundingClientRect(), b = tLogo ? tLogo.getBoundingClientRect() : null;
+  const na = name.getBoundingClientRect(), nb = tName ? tName.getBoundingClientRect() : null;
+  const fly = b && b.width > 0 && nb && nb.height > 0;
+  sp.classList.add("fly"); sp.classList.remove("live");
+  // the app opens like an iris from the logo's centre
+  const cx = a.left + a.width / 2, cy = a.top + a.height / 2, R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 40;
+  const EASE_OPEN = "cubic-bezier(.7, 0, .2, 1)";
+  const opens = ["#winbar", ".shell"].map(q => $(q)).filter(Boolean).map(e => {
+    const r = e.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
+    e.style.willChange = "clip-path";
+    return e.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: 650, delay: 40, easing: EASE_OPEN, fill: "both" });
+  });
+  $$(".nav > button, .nav-group").forEach((e, k) => e.style.setProperty("--bi", k));
+  document.body.classList.add("boot-in");
+  const pg = document.getElementById("page-" + S.page);
+  if (pg) { pg.classList.remove("enter"); void pg.offsetWidth; pg.classList.add("enter"); clearTimeout(pg._enterT); pg._enterT = setTimeout(() => pg.classList.remove("enter"), 1600); }
+  const anims = [...opens];
+  if (fly) {
+    // the shared element: the big mark becomes the small one in the title bar (a little arc on the way)
+    const dx = (b.left + b.width / 2) - cx, dy = (b.top + b.height / 2) - cy, k = b.width / a.width;
+    const path = [
+      { transform: "translate(0, 0) scale(1) rotate(0deg)" },
+      { transform: `translate(${dx * .38}px, ${dy * .52 - 30}px) scale(${(1 + k) * .42}) rotate(-10deg)`, offset: .55 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(0deg)` }];
+    anims.push(logo.animate(path, { duration: 650, easing: "cubic-bezier(.65, 0, .25, 1)", fill: "forwards" }));
+    // two ghosts follow a moment later and fade: a motion trail
+    [[45, .32], [90, .16]].forEach(([d, o]) => {
+      const g = document.createElement("i"); g.className = "sp-ghost";
+      g.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;opacity:0`;
+      sp.appendChild(g);
+      g.animate(path.map((f, n) => ({ ...f, opacity: n === 0 ? 0 : n === 1 ? o : 0 })), { duration: 650, delay: d, easing: "cubic-bezier(.65, 0, .25, 1)", fill: "both" });
+    });
+    const nk = nb.height / na.height;
+    anims.push(name.animate([{ transform: "translate(0, 0) scale(1)" }, { transform: `translate(${nb.left - na.left}px, ${nb.top - na.top}px) scale(${nk})` }],
+      { duration: 650, delay: 30, easing: "cubic-bezier(.65, 0, .25, 1)", fill: "forwards" }));
+  } else {
+    anims.push(logo.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(1.2)" }], { duration: 500, fill: "forwards" }));
+    anims.push(name.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }));
+  }
+  await Promise.race([Promise.all(anims.map(x => x.finished)), wait(1100)]);
+  // land: the real ones take over in the same place
+  document.body.classList.remove("booting"); document.body.classList.add("boot-land");
+  sp.style.visibility = "hidden";
+  setTimeout(() => document.body.classList.remove("boot-land"), 700);
+  await wait(60);
+  opens.forEach(x => { try { x.cancel(); } catch (e) {} });
+  setTimeout(() => bootDone(sp), 150);
+}
+function hideSplash() {
+  const sp = $("#splash"); if (!sp || SPL.out) return;
+  SPL.out = true;
+  const quick = !motionOK() || SPL_FAST;
+  const startIn = quick ? 0 : Math.max(0, SPL_MIN - (performance.now() - BOOT));
+  setTimeout(async () => {
+    clearTimeout(SPL.timer);
+    SPL.shown = 100; SPL.got = 0; splashPaint(100);
+    if (quick) { sp.classList.add("quick"); setTimeout(() => bootDone(sp), 380); return; }
+    try { await splashFinale(sp); } catch (e) { bootDone(sp); }
+  }, startIn);
+}
+setTimeout(hideSplash, SPL_MAX + 2500); // never stay stuck on the splash
 
 /* =====================================================================
    Mock backend for previewing in a normal browser
@@ -15315,7 +15531,7 @@ const Mock = (() => {
       { path: "C:\\Users\\demo\\OneDrive\\Pictures\\mountains.jpg", size: 2.9 * MB, cat: "images", w: 2560, h: 1440, mtime: Math.round(Date.now() / 1000 - 86400 * 200), thumb: mockThumb(120, 2) }] }];
   const later = (ms, f) => setTimeout(f, ms);
   return {
-    appInfo: async () => ({ version: "4.28.1", author: "xKi4o", admin: scen !== "noadmin", pc: "DESKTOP-XKI4O", user: scen === "nouser" ? "" : "Alex Ivanov", os: "Windows 11 Pro 24H2", build: "26100.4652", drive, year: 2026, profile: "C:\\Users\\demo" }),
+    appInfo: async () => ({ version: "4.28.2", author: "xKi4o", admin: scen !== "noadmin", pc: "DESKTOP-XKI4O", user: scen === "nouser" ? "" : "Alex Ivanov", os: "Windows 11 Pro 24H2", build: "26100.4652", drive, year: 2026, profile: "C:\\Users\\demo" }),
     getSettings: async () => settings, saveSettings: async s => { settings = s; return true; },
     startAnalyze: async () => {
       const ids = Object.keys(data); let i = 0;
@@ -16039,11 +16255,11 @@ const Mock = (() => {
     restoreFiles: async ids => { await new Promise(r => setTimeout(r, 400)); const res = ids.map(id => { const f = mockRecycled.find(x => x.id === id); if (!f || !f.inBin || f.restored) return { id, ok: false, error: "The item is no longer in the Recycle Bin." }; f.restored = Date.now(); return { id, ok: true }; }); mockOp("restore", "", "Restoring files from the Recycle Bin", "ok", res.map(r => ["info", (mockRecycled.find(x => x.id === r.id) || {}).path || "", "Back in its place"]), "Restored: " + res.filter(r => r.ok).length + " of " + res.length, true); return res; },
     openRecycleBin: async () => true,
     checkUpdate: async () => { await new Promise(r => setTimeout(r, 500)); const nw = scen === "update";
-      return { current: "4.28.1", latest: nw ? "4.29.0" : "4.28.1", newer: nw, name: "xKi4o Cleaner 4.29.0", page: "https://github.com/Ki4o112/xKi4o-Cleaner/releases/tag/v4.29.0", published: new Date(Date.now() - 2 * 3600e3).toISOString(), size: 5.4 * MB, canInstall: nw, checked: Date.now(),
+      return { current: "4.28.2", latest: nw ? "4.29.0" : "4.28.2", newer: nw, name: "xKi4o Cleaner 4.29.0", page: "https://github.com/Ki4o112/xKi4o-Cleaner/releases/tag/v4.29.0", published: new Date(Date.now() - 2 * 3600e3).toISOString(), size: 5.4 * MB, canInstall: nw, checked: Date.now(),
         notes: "### English\n- **Faster scans** of big folders.\n- The Disk Analyzer remembers the open folders.\n- Fixed: `Large files` could miss files on network drives.\n\n### Български\n- **По-бързо сканиране** на големи папки.\n- Анализът на диска помни отворените папки.\n- Поправено: `Големи файлове` можеше да пропусне файлове на мрежови дискове." }; },
     installUpdate: async () => { for (let i = 1; i <= 10; i++) { await new Promise(r => setTimeout(r, 120)); window.__ev("update-progress", { done: i * 0.54 * MB, total: 5.4 * MB }); } window.__updated = true; return { ok: true, restart: true }; },
     openReleasePage: async () => true,
-    changelog: async () => "# Changelog\n\n## 4.28.1 — 2026-12-11\n\n### English\n- The app uses less of the processor when idle\n\n### Български\n- Програмата ползва по-малко процесор в покой\n\n## 4.28.0 — 2026-12-11\n\n### English\n- The app opens at once, without an opening screen\n\n### Български\n- Програмата се отваря веднага, без начален екран\n\n## 4.27.0 — 2026-11-24\n\n### English\n- The app asks what you will use it for\n\n### Български\n- Програмата пита за какво ще я ползваш\n\n## 4.26.0 — 2026-11-20\n\n### English\n- Settings are kept after a restart\n\n### Български\n- Настройките се пазят след рестарт\n\n## 4.25.0 — 2026-11-14\n\n### English\n- A new look and the history of changes\n\n### Български\n- Нов вид и история на промените\n\n## 4.24.1 — 2026-11-13\n\n### English\n- Fixes for the Windows Update repair\n\n### Български\n- Поправки в самопоправката на Windows Update\n\n## 4.24.0 — 2026-11-13\n\n### English\n- Windows Update repairs itself\n\n### Български\n- Windows Update се поправя сам\n\n## 4.23.0 — 2026-11-10\n\n### English\n- A tidier interface with quick actions\n\n### Български\n- По-подреден интерфейс с бързи действия\n\n## 4.22.3 — 2026-11-08\n\n### English\n- Bring it back really brings the language switcher back\n\n### Български\n- Върни го наистина връща превключвателя за езика\n\n## 4.22.2 — 2026-11-08\n\n### English\n- The language switcher comes back\n\n### Български\n- Превключвателят за езика се връща\n\n## 4.22.1 — 2026-11-08\n\n### English\n- Check brings back the language indicator\n\n### Български\n- Проверката връща индикатора за езика\n\n## 4.22.0 — 2026-11-07\n\n### English\n- Check fixes problems itself\n\n### Български\n- Проверката поправя проблемите сама\n\n## 4.21.0 — 2026-11-06\n\n### English\n- New Check page: are the tweaks and Debloat changes working?\n\n### Български\n- Нова страница Проверка: работят ли туийковете и Debloat промените?\n\n## 4.20.0 — 2026-11-05\n\n### English\n- A tidier menu with groups that open and close\n\n### Български\n- По-подреденото меню с групи, които се отварят и затварят\n\n## 4.19.3 — 2026-11-01\n\n### English\n- Much lighter in the tray\n\n### Български\n- Много по-лека в трея\n\n## 4.19.2 — 2026-10-30\n\n### English\n- Fixed: the window stayed empty and dark\n\n### Български\n- Оправено: прозорецът оставаше празен и тъмен\n\n## 4.19.1 — 2026-10-30\n\n### English\n- Fixed: an empty window after starting in the tray\n\n### Български\n- Оправено: празен прозорец след тръгване в трея\n\n## 4.19.0 — 2026-10-30\n\n### English\n- New Debloat page\n\n### Български\n- Нова страница Debloat\n\n## 4.18.0 — 2026-10-29\n\n### English\n- Modes: Balanced, Games, Saver\n\n### Български\n- Режими: Баланс, Игри, Пестене\n\n## 4.17.0 — 2026-10-29\n\n### English\n- How fast Windows starts and what slows it\n\n### Български\n- Колко бързо тръгва Windows и кое го бави\n\n## 4.16.0 — 2026-10-29\n\n### English\n- A card over the game says how much memory was freed\n- A notification when a new version is out\n\n### Български\n- Карта над играта казва колко памет е освободена\n- Нотификация, когато излезе нова версия\n\n## 4.15.3 — 2026-10-28\n\n### English\n- Game mode notices every game\n\n### Български\n- Game mode засича всяка игра\n\n## 4.15.2 — 2026-10-27\n\n### English\n- Windows Defender no longer flags the start with Windows\n\n### Български\n- Windows Defender вече не маркира пускането с Windows\n\n## 4.15.1 — 2026-10-26\n\n### English\n- Start with Windows fixed, and in Task Manager\n\n### Български\n- Поправено пускането с Windows, вижда се в Task Manager\n\n## 4.15.0 — 2026-10-25\n\n### English\n- Starts with Windows, in the tray\n\n### Български\n- Тръгва с Windows в трея\n\n## 4.14.0 — 2026-10-25\n\n### English\n- A report after every game\n\n### Български\n- Отчет след всяка игра\n\n## 4.13.0 — 2026-10-25\n\n### English\n- Game mode leaves launchers alone\n\n### Български\n- Режим „Игри“ не пипа лаунчерите\n\n## 4.12.0 — 2026-10-25\n\n### English\n- A livelier Carbon look\n\n### Български\n- По-жив вид Carbon\n\n## 4.11.0 — 2026-10-25\n\n### English\n- ClamAV when Defender is gone\n\n### Български\n- ClamAV, когато Defender липсва\n\n## 4.10.0 — 2026-10-25\n\n### English\n- New Carbon look\n\n### Български\n- Нов вид Carbon\n\n## 4.9.0 — 2026-10-25\n\n### English\n- Locked folders, Windows Update pause\n\n### Български\n- Заключени папки, пауза на обновленията\n\n## 4.8.0 — 2026-10-24\n\n### English\n- What's new shows every version you skipped\n\n### Български\n- „Какво ново“ показва всички пропуснати версии\n\n## 4.7.0 — 2026-10-24\n\n### English\n- Optimize for games, last games, junk reminder\n\n### Български\n- Оптимизирай за игри, последни игри, напомняне за боклуци\n\n## 4.6.0 — 2026-10-24\n\n### English\n- Easy and Full view\n\n### Български\n- Лесен и пълен изглед\n\n## 4.5.0 — 2026-10-24\n\n### English\n- Virus scanner, ping to game servers, What can I delete?\n\n### Български\n- Скенер за вируси, пинг до сървърите на игрите, Какво да изтрия?\n\n## 4.4.0 — 2026-10-20\n\n### English\n- Game mode turns on by itself when a game starts\n\n### Български\n- Режим „Игри“ се включва сам при пускане на игра\n\n## 4.3.0 — 2026-10-20\n\n### English\n- Install programs in one go, Passwords, Blue screens, Recover files, frame counter\n\n### Български\n- Инсталиране наведнъж, Пароли, Сини екрани, Изтрити файлове, брояч на кадри\n\n## 4.2.1 — 2026-10-20\n\n### English\n- Bottleneck check from published test data\n\n### Български\n- Бенчмарк: ботълнек по публикувани тестове\n\n## 4.2.0 — 2026-10-20\n\n### English\n- Benchmark: recommendations and a clear bottleneck verdict\n- Clean: a simple view\n\n### Български\n- Бенчмарк: препоръки и ясен извод за ботълнек\n- Почистване: лесен изглед\n\n## 4.1.0 — 2026-10-19\n\n### English\n- Benchmark: graphics card test and analysis\n\n### Български\n- Бенчмарк: тест на видеокартата и анализ\n\n## 4.0.0 — 2026-10-19\n\n### English\n- New Benchmark page\n- New Browser extensions page\n- PC report\n- Internet speed test\n\n### Български\n- Нов раздел Бенчмарк\n- Нов раздел Разширения на браузъра\n- Доклад за компютъра\n- Тест на скоростта на интернета\n\n## 3.9.1 — 2026-10-19\n\n### English\n- Merge connections: clear message on Windows older than 10\n\n### Български\n- Обединяване: ясно съобщение на Windows по-стар от 10\n\n## 3.9.0 — 2026-10-18\n\n### English\n- Merge connections: each network's share, and Evenly sharing\n\n### Български\n- Обединяване: дял на всяка мрежа и разпределяне „Поравно“\n\n## 3.8.0 — 2026-10-18\n\n### English\n- Merge connections: Download net-merge installs it from here\n\n### Български\n- Обединяване: „Свали net-merge“ го инсталира направо от програмата\n\n## 3.7.0 — 2026-10-18\n\n### English\n- New Merge connections page (net-merge)\n- Help for the Windows Defender false positive\n\n### Български\n- Нов раздел „Обединяване на мрежи“ (net-merge)\n- Помощ при фалшива тревога на Windows Defender\n\n## 3.6.0 — 2026-10-18\n\n### English\n- New opening animation\n\n### Български\n- Ново отваряне на програмата\n\n## 3.5.0 — 2026-10-18\n\n### English\n- New loading screen\n- Only the app's newest 3 restore points are kept\n\n### Български\n- Нов екран при зареждане\n- Пазят се само последните 3 точки за възстановяване на програмата\n\n## 3.4.0 — 2026-10-18\n\n### English\n- Added Quick fixes on the Repair page\n- Added a connection check on the Network page\n\n### Български\n- Добавени „Бързи поправки“ в раздел „Поправка“\n- Добавена проверка на връзката в раздел „Мрежа“\n\n## 3.3.0 — 2026-10-18\n\n### English\n- Added the Updates page: Windows and driver updates, installed from the app\n- Longer, smoother loading animation\n\n### Български\n- Добавен раздел „Обновления“: обновления на Windows и драйвери, инсталирани от програмата\n- По-дълга и по-плавна анимация при зареждане\n\n## 3.2.0 — 2026-10-18\n\n### English\n- Added the Graphics card page: live sensors, checks and details\n- Added removing the graphics driver like DDU, with a copy to put it back\n\n### Български\n- Добавен раздел „Видеокарта“: сензори на живо, проверки и подробности\n- Добавено премахване на драйвера на видеокартата като DDU, с копие за връщане\n\n## 3.1.0 — 2026-10-17\n\n### English\n- New look: the Graphite theme, the Inter font and an emerald accent\n- PC health is now a dashboard with live processor, graphics card, memory, drive and network\n\n### Български\n- Нов вид: тема Графит, шрифт Inter и изумруден акцент\n- „Здраве на компютъра“ вече е табло с процесор, видеокарта, памет, диск и мрежа на живо\n\n## 3.0.1 — 2026-10-17\n\n### English\n- Added presets in the Tweaker: Essential, Gaming, Privacy and Ultimate\n\n### Български\n- Добавени пресети в Tweaker: Основен, Игри, Поверителност и Максимален\n\n## 3.0.0 — 2026-10-17\n\n### English\n- Added System info: processor, graphics, memory, motherboard, drives, monitors, security and battery, with tips\n- Added the right-click menu: hide entries that programs added, and show them again\n- Added 18 tweaks; new tweaks are shown first and marked New\n\n### Български\n- Добавена информация за системата: процесор, видеокарта, памет, дънна платка, дискове, монитори, защита и батерия, със съвети\n- Добавено контекстно меню: скриване на записите, които програмите са добавили, и връщането им\n- Добавени 18 туийка; новите излизат най-отгоре с надпис „Ново“\n\n## 2.10.0 — 2026-10-16\n\n### English\n- Added optimization for HDDs (defragmentation), not only TRIM for SSDs\n- Added the details of each disk: what it reports and what can help\n\n### Български\n- Добавена оптимизация и за HDD дисковете (дефрагментация), не само TRIM за SSD\n- Добавени подробности за всеки диск: какво отчита и какво може да помогне\n\n## 2.9.1 — 2026-10-16\n\n### English\n- Fixed shortcuts that Windows still opens being listed as broken\n\n### Български\n- Поправено: преки пътища, които Windows още отваря, се показваха като счупени\n\n## 2.9.0 — 2026-10-16\n\n### English\n- Added a new logo\n- Added the app's own title bar with a button that hides the app in the tray\n\n### Български\n- Добавено ново лого\n- Добавена собствена заглавна лента с бутон, който скрива програмата в трея\n\n## 2.8.1 — 2026-10-16\n\n### English\n- Fixed working shortcuts called broken when made by a 32-bit setup\n\n### Български\n- Поправено: работещи преки пътища се показваха като счупени\n\n## 2.8.0 — 2026-10-16\n\n### English\n- Fixed Edge not updating through winget\n- Added 13 tweaks\n\n### Български\n- Поправено обновяването на Edge през winget\n- Добавени 13 туийка\n\n## 2.7.0 — 2026-10-16\n\n### English\n- **PC health** start page and **Programs**: an uninstaller with leftovers, updates through winget.\n- Disk health, game mode, empty folders and broken shortcuts.\n\n### Български\n- Начален екран **Здраве на компютъра** и **Програми**: деинсталатор с остатъците, обновления през winget.\n- Здраве на дисковете, режим „Игри“, празни папки и счупени преки пътища.\n\n## 2.6.1 — 2026-10-15\n\n### English\n- **Updates from GitHub** with the list of what is new.\n- Windows logs: the SYSTEM-only update logs are left out.\n\n### Български\n- **Ъпдейти от GitHub** със списък какво е новото.\n- Логове на Windows: логовете на ъпдейтите, които са само на SYSTEM, се пропускат.\n\n## 2.6.0 — 2026-10-15\n\n### English\n- Background jobs.\n\n### Български\n- Фонови задачи.\n",
+    changelog: async () => "# Changelog\n\n## 4.28.2 — 2026-12-11\n\n### English\n- The opening screen is shorter\n\n### Български\n- Началният екран е по-кратък\n\n## 4.28.1 — 2026-12-11\n\n### English\n- The app uses less of the processor when idle\n\n### Български\n- Програмата ползва по-малко процесор в покой\n\n## 4.28.0 — 2026-12-11\n\n### English\n- The app opens at once, without an opening screen\n\n### Български\n- Програмата се отваря веднага, без начален екран\n\n## 4.27.0 — 2026-11-24\n\n### English\n- The app asks what you will use it for\n\n### Български\n- Програмата пита за какво ще я ползваш\n\n## 4.26.0 — 2026-11-20\n\n### English\n- Settings are kept after a restart\n\n### Български\n- Настройките се пазят след рестарт\n\n## 4.25.0 — 2026-11-14\n\n### English\n- A new look and the history of changes\n\n### Български\n- Нов вид и история на промените\n\n## 4.24.1 — 2026-11-13\n\n### English\n- Fixes for the Windows Update repair\n\n### Български\n- Поправки в самопоправката на Windows Update\n\n## 4.24.0 — 2026-11-13\n\n### English\n- Windows Update repairs itself\n\n### Български\n- Windows Update се поправя сам\n\n## 4.23.0 — 2026-11-10\n\n### English\n- A tidier interface with quick actions\n\n### Български\n- По-подреден интерфейс с бързи действия\n\n## 4.22.3 — 2026-11-08\n\n### English\n- Bring it back really brings the language switcher back\n\n### Български\n- Върни го наистина връща превключвателя за езика\n\n## 4.22.2 — 2026-11-08\n\n### English\n- The language switcher comes back\n\n### Български\n- Превключвателят за езика се връща\n\n## 4.22.1 — 2026-11-08\n\n### English\n- Check brings back the language indicator\n\n### Български\n- Проверката връща индикатора за езика\n\n## 4.22.0 — 2026-11-07\n\n### English\n- Check fixes problems itself\n\n### Български\n- Проверката поправя проблемите сама\n\n## 4.21.0 — 2026-11-06\n\n### English\n- New Check page: are the tweaks and Debloat changes working?\n\n### Български\n- Нова страница Проверка: работят ли туийковете и Debloat промените?\n\n## 4.20.0 — 2026-11-05\n\n### English\n- A tidier menu with groups that open and close\n\n### Български\n- По-подреденото меню с групи, които се отварят и затварят\n\n## 4.19.3 — 2026-11-01\n\n### English\n- Much lighter in the tray\n\n### Български\n- Много по-лека в трея\n\n## 4.19.2 — 2026-10-30\n\n### English\n- Fixed: the window stayed empty and dark\n\n### Български\n- Оправено: прозорецът оставаше празен и тъмен\n\n## 4.19.1 — 2026-10-30\n\n### English\n- Fixed: an empty window after starting in the tray\n\n### Български\n- Оправено: празен прозорец след тръгване в трея\n\n## 4.19.0 — 2026-10-30\n\n### English\n- New Debloat page\n\n### Български\n- Нова страница Debloat\n\n## 4.18.0 — 2026-10-29\n\n### English\n- Modes: Balanced, Games, Saver\n\n### Български\n- Режими: Баланс, Игри, Пестене\n\n## 4.17.0 — 2026-10-29\n\n### English\n- How fast Windows starts and what slows it\n\n### Български\n- Колко бързо тръгва Windows и кое го бави\n\n## 4.16.0 — 2026-10-29\n\n### English\n- A card over the game says how much memory was freed\n- A notification when a new version is out\n\n### Български\n- Карта над играта казва колко памет е освободена\n- Нотификация, когато излезе нова версия\n\n## 4.15.3 — 2026-10-28\n\n### English\n- Game mode notices every game\n\n### Български\n- Game mode засича всяка игра\n\n## 4.15.2 — 2026-10-27\n\n### English\n- Windows Defender no longer flags the start with Windows\n\n### Български\n- Windows Defender вече не маркира пускането с Windows\n\n## 4.15.1 — 2026-10-26\n\n### English\n- Start with Windows fixed, and in Task Manager\n\n### Български\n- Поправено пускането с Windows, вижда се в Task Manager\n\n## 4.15.0 — 2026-10-25\n\n### English\n- Starts with Windows, in the tray\n\n### Български\n- Тръгва с Windows в трея\n\n## 4.14.0 — 2026-10-25\n\n### English\n- A report after every game\n\n### Български\n- Отчет след всяка игра\n\n## 4.13.0 — 2026-10-25\n\n### English\n- Game mode leaves launchers alone\n\n### Български\n- Режим „Игри“ не пипа лаунчерите\n\n## 4.12.0 — 2026-10-25\n\n### English\n- A livelier Carbon look\n\n### Български\n- По-жив вид Carbon\n\n## 4.11.0 — 2026-10-25\n\n### English\n- ClamAV when Defender is gone\n\n### Български\n- ClamAV, когато Defender липсва\n\n## 4.10.0 — 2026-10-25\n\n### English\n- New Carbon look\n\n### Български\n- Нов вид Carbon\n\n## 4.9.0 — 2026-10-25\n\n### English\n- Locked folders, Windows Update pause\n\n### Български\n- Заключени папки, пауза на обновленията\n\n## 4.8.0 — 2026-10-24\n\n### English\n- What's new shows every version you skipped\n\n### Български\n- „Какво ново“ показва всички пропуснати версии\n\n## 4.7.0 — 2026-10-24\n\n### English\n- Optimize for games, last games, junk reminder\n\n### Български\n- Оптимизирай за игри, последни игри, напомняне за боклуци\n\n## 4.6.0 — 2026-10-24\n\n### English\n- Easy and Full view\n\n### Български\n- Лесен и пълен изглед\n\n## 4.5.0 — 2026-10-24\n\n### English\n- Virus scanner, ping to game servers, What can I delete?\n\n### Български\n- Скенер за вируси, пинг до сървърите на игрите, Какво да изтрия?\n\n## 4.4.0 — 2026-10-20\n\n### English\n- Game mode turns on by itself when a game starts\n\n### Български\n- Режим „Игри“ се включва сам при пускане на игра\n\n## 4.3.0 — 2026-10-20\n\n### English\n- Install programs in one go, Passwords, Blue screens, Recover files, frame counter\n\n### Български\n- Инсталиране наведнъж, Пароли, Сини екрани, Изтрити файлове, брояч на кадри\n\n## 4.2.1 — 2026-10-20\n\n### English\n- Bottleneck check from published test data\n\n### Български\n- Бенчмарк: ботълнек по публикувани тестове\n\n## 4.2.0 — 2026-10-20\n\n### English\n- Benchmark: recommendations and a clear bottleneck verdict\n- Clean: a simple view\n\n### Български\n- Бенчмарк: препоръки и ясен извод за ботълнек\n- Почистване: лесен изглед\n\n## 4.1.0 — 2026-10-19\n\n### English\n- Benchmark: graphics card test and analysis\n\n### Български\n- Бенчмарк: тест на видеокартата и анализ\n\n## 4.0.0 — 2026-10-19\n\n### English\n- New Benchmark page\n- New Browser extensions page\n- PC report\n- Internet speed test\n\n### Български\n- Нов раздел Бенчмарк\n- Нов раздел Разширения на браузъра\n- Доклад за компютъра\n- Тест на скоростта на интернета\n\n## 3.9.1 — 2026-10-19\n\n### English\n- Merge connections: clear message on Windows older than 10\n\n### Български\n- Обединяване: ясно съобщение на Windows по-стар от 10\n\n## 3.9.0 — 2026-10-18\n\n### English\n- Merge connections: each network's share, and Evenly sharing\n\n### Български\n- Обединяване: дял на всяка мрежа и разпределяне „Поравно“\n\n## 3.8.0 — 2026-10-18\n\n### English\n- Merge connections: Download net-merge installs it from here\n\n### Български\n- Обединяване: „Свали net-merge“ го инсталира направо от програмата\n\n## 3.7.0 — 2026-10-18\n\n### English\n- New Merge connections page (net-merge)\n- Help for the Windows Defender false positive\n\n### Български\n- Нов раздел „Обединяване на мрежи“ (net-merge)\n- Помощ при фалшива тревога на Windows Defender\n\n## 3.6.0 — 2026-10-18\n\n### English\n- New opening animation\n\n### Български\n- Ново отваряне на програмата\n\n## 3.5.0 — 2026-10-18\n\n### English\n- New loading screen\n- Only the app's newest 3 restore points are kept\n\n### Български\n- Нов екран при зареждане\n- Пазят се само последните 3 точки за възстановяване на програмата\n\n## 3.4.0 — 2026-10-18\n\n### English\n- Added Quick fixes on the Repair page\n- Added a connection check on the Network page\n\n### Български\n- Добавени „Бързи поправки“ в раздел „Поправка“\n- Добавена проверка на връзката в раздел „Мрежа“\n\n## 3.3.0 — 2026-10-18\n\n### English\n- Added the Updates page: Windows and driver updates, installed from the app\n- Longer, smoother loading animation\n\n### Български\n- Добавен раздел „Обновления“: обновления на Windows и драйвери, инсталирани от програмата\n- По-дълга и по-плавна анимация при зареждане\n\n## 3.2.0 — 2026-10-18\n\n### English\n- Added the Graphics card page: live sensors, checks and details\n- Added removing the graphics driver like DDU, with a copy to put it back\n\n### Български\n- Добавен раздел „Видеокарта“: сензори на живо, проверки и подробности\n- Добавено премахване на драйвера на видеокартата като DDU, с копие за връщане\n\n## 3.1.0 — 2026-10-17\n\n### English\n- New look: the Graphite theme, the Inter font and an emerald accent\n- PC health is now a dashboard with live processor, graphics card, memory, drive and network\n\n### Български\n- Нов вид: тема Графит, шрифт Inter и изумруден акцент\n- „Здраве на компютъра“ вече е табло с процесор, видеокарта, памет, диск и мрежа на живо\n\n## 3.0.1 — 2026-10-17\n\n### English\n- Added presets in the Tweaker: Essential, Gaming, Privacy and Ultimate\n\n### Български\n- Добавени пресети в Tweaker: Основен, Игри, Поверителност и Максимален\n\n## 3.0.0 — 2026-10-17\n\n### English\n- Added System info: processor, graphics, memory, motherboard, drives, monitors, security and battery, with tips\n- Added the right-click menu: hide entries that programs added, and show them again\n- Added 18 tweaks; new tweaks are shown first and marked New\n\n### Български\n- Добавена информация за системата: процесор, видеокарта, памет, дънна платка, дискове, монитори, защита и батерия, със съвети\n- Добавено контекстно меню: скриване на записите, които програмите са добавили, и връщането им\n- Добавени 18 туийка; новите излизат най-отгоре с надпис „Ново“\n\n## 2.10.0 — 2026-10-16\n\n### English\n- Added optimization for HDDs (defragmentation), not only TRIM for SSDs\n- Added the details of each disk: what it reports and what can help\n\n### Български\n- Добавена оптимизация и за HDD дисковете (дефрагментация), не само TRIM за SSD\n- Добавени подробности за всеки диск: какво отчита и какво може да помогне\n\n## 2.9.1 — 2026-10-16\n\n### English\n- Fixed shortcuts that Windows still opens being listed as broken\n\n### Български\n- Поправено: преки пътища, които Windows още отваря, се показваха като счупени\n\n## 2.9.0 — 2026-10-16\n\n### English\n- Added a new logo\n- Added the app's own title bar with a button that hides the app in the tray\n\n### Български\n- Добавено ново лого\n- Добавена собствена заглавна лента с бутон, който скрива програмата в трея\n\n## 2.8.1 — 2026-10-16\n\n### English\n- Fixed working shortcuts called broken when made by a 32-bit setup\n\n### Български\n- Поправено: работещи преки пътища се показваха като счупени\n\n## 2.8.0 — 2026-10-16\n\n### English\n- Fixed Edge not updating through winget\n- Added 13 tweaks\n\n### Български\n- Поправено обновяването на Edge през winget\n- Добавени 13 туийка\n\n## 2.7.0 — 2026-10-16\n\n### English\n- **PC health** start page and **Programs**: an uninstaller with leftovers, updates through winget.\n- Disk health, game mode, empty folders and broken shortcuts.\n\n### Български\n- Начален екран **Здраве на компютъра** и **Програми**: деинсталатор с остатъците, обновления през winget.\n- Здраве на дисковете, режим „Игри“, празни папки и счупени преки пътища.\n\n## 2.6.1 — 2026-10-15\n\n### English\n- **Updates from GitHub** with the list of what is new.\n- Windows logs: the SYSTEM-only update logs are left out.\n\n### Български\n- **Ъпдейти от GitHub** със списък какво е новото.\n- Логове на Windows: логовете на ъпдейтите, които са само на SYSTEM, се пропускат.\n\n## 2.6.0 — 2026-10-15\n\n### English\n- Background jobs.\n\n### Български\n- Фонови задачи.\n",
   };
 })();
 // ---- 2.7 demo data: programs, Store apps, winget, disk health, game mode, empty folders

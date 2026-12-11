@@ -8,7 +8,12 @@ results = []
 def check(name, ok, info=""):
     results.append((name, ok)); print(("PASS " if ok else "FAIL ") + name + (" — " + str(info) if info and not ok else ""))
 
-async def page(b, q="", w=1180, h=820, start="clean"):
+def fast(q, splash=False):
+    # the splash runs about 5 s for the show; the page tests skip it (one test keeps the real length)
+    return q if splash else q + ("&" if "?" in q else "?") + "fastsplash=1"
+
+async def page(b, q="", w=1180, h=820, start="clean", splash=False):
+    q = fast(q, splash)
     pg = await b.new_page(viewport={"width": w, "height": h})
     pg.errs = []
     pg.on("pageerror", lambda e: pg.errs.append(str(e)))
@@ -38,6 +43,7 @@ NATIVE_JS = """(names => { window.__calls = [];
   } })(%s)"""
 
 async def native_page(b, q=""):
+    q = fast(q)
     pg = await b.new_page(viewport={"width": 1180, "height": 820})
     pg.errs = []
     pg.on("pageerror", lambda e: pg.errs.append(str(e)))
@@ -70,16 +76,25 @@ async def nav_click(pg, page):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
-        # 1. boot: no opening screen — the app is shown at once, the Focus question follows, news/update wait for the answer
-        pg = await page(b, "?lang=bg&ui=ask")
-        shown = await wait_for(pg, "!document.body.classList.contains('booting')", 1500)
-        check("boot: the app is shown within 1.5 s (no opening screen)", shown)
-        check("boot: no splash left in the page", await pg.evaluate("!document.getElementById('splash')"))
-        check("boot: the Focus question appears right after", await wait_for(pg, "document.getElementById('ppVeil').hidden === false", 2000))
+        # 1. splash: real progress, the show runs about 2 s, never stuck
+        pg = await page(b, "?lang=bg", splash=True)
+        await pg.wait_for_timeout(150)
+        step = await pg.text_content("#splashStep")
+        check("splash shows a real step", bool(step and step.strip()), step)
+        check("splash: the logo is the progress bar (liquid inside the mark, an outline drawn on it)", await pg.evaluate("document.querySelectorAll('#splash .sp-level').length === 2 && document.querySelectorAll('#splash .sp-outline path').length === 3 && document.querySelectorAll('#splash .sp-wave').length === 4 && getComputedStyle(document.querySelector('#splash .sp-bg')).backgroundColor === 'rgb(11, 15, 25)'"))
+        p1 = await pg.evaluate("+document.getElementById('spPct').textContent")
+        await pg.wait_for_timeout(450)
+        p2 = await pg.evaluate("+document.getElementById('spPct').textContent")
+        check("splash: the percent moves forward (0–100), the liquid with it", 0 <= p1 < p2 <= 100 and await pg.evaluate("(p => [...document.querySelectorAll('#splash .sp-level')].every(g => Math.abs(parseFloat(g.style.transform.slice(11)) - (400 - p / 100 * 388)) < 0.06) && document.getElementById('splash').getAttribute('aria-valuenow') === String(Math.round(p)))(Math.max(0, Math.min(100, SPL.shown)))"), (p1, p2))
+        seen = []
+        for _ in range(5):
+            seen.append(await pg.evaluate("SPL.shown")); await pg.wait_for_timeout(40)
+        check("splash: never goes back", all(b_ >= a_ for a_, b_ in zip(seen, seen[1:])), seen)
         await pg.mouse.move(500, 15); await pg.mouse.down(); await pg.mouse.move(540, 30, steps=4); await pg.mouse.up()
-        check("boot: the window can be moved by the title bar", "drag" in await pg.evaluate("(window.__winCalls || []).join(',')"))
-        check("boot: news and the update check wait for the Focus answer", await pg.evaluate("!bootLated"))
-        check("boot: no page errors", not pg.errs, pg.errs)
+        check("splash: the window can be moved while it loads (held at the top)", "drag" in await pg.evaluate("(window.__winCalls || []).join(',')"))
+        check("splash: still on after 0.7 s (a short show, not none)", await pg.evaluate("!!document.getElementById('splash')"))
+        gone = await wait_for(pg, "!document.getElementById('splash')", 4000)
+        check("splash hides within ~3 s", gone)
         # 2. clean with an open app: blocker dialog, polite close, forced close only after confirmation, then cleaning
         await pg.close()
         pg = await page(b, "?lang=en&s=open")
@@ -357,7 +372,7 @@ async def main():
         await pg.evaluate("(() => { const o = LG.v.ops.find(x => x.state === 'error'); document.querySelector(`#lgOps [data-op=\"${o.id}\"]`).click(); })()")
         await wait_for(pg, "document.querySelector('#lgDet .st-pill.error')")
         await pg.click("#lgCopy")
-        ok = await wait_for(pg, "(window.__copied || '').includes('Ultimate Performance') && window.__copied.includes('Version 4.28.1')", 3000)
+        ok = await wait_for(pg, "(window.__copied || '').includes('Ultimate Performance') && window.__copied.includes('Version 4.28.2')", 3000)
         check("logs: 'Copy report' puts a full report on the clipboard", ok, await pg.evaluate("(window.__copied || '').slice(0, 200)"))
         await pg.select_option("#lgKind", "dupes")
         n = await wait_for(pg, "LG.v.ops.length > 0 && LG.v.ops.every(o => o.kind === 'dupes')")
@@ -650,7 +665,7 @@ async def main():
         await pg.click("#updToggle")
         check("updates: the check can be turned off (and it is saved)", await wait_for(pg, "S.settings.updates === false"))
         await pg.click("#updNews")
-        check("updates: 'What's new' shows this version's changes", await wait_for(pg, "(document.querySelector('#shBody .upd-notes') || {}).textContent && document.querySelector('#shBody .upd-notes').textContent.includes('Програмата ползва по-малко процесор')"))
+        check("updates: 'What's new' shows this version's changes", await wait_for(pg, "(document.querySelector('#shBody .upd-notes') || {}).textContent && document.querySelector('#shBody .upd-notes').textContent.includes('Началният екран е по-кратък')"))
         check("no page errors (updates)", not pg.errs, pg.errs)
         # 22. PC health: a score, the cards, and "Do all recommended" through the queue
         await pg.close()
@@ -1238,7 +1253,7 @@ async def main():
         pg = await page(b, "?lang=en&fast=1&last=4.3.0", start=None)
         ok = await wait_for(pg, "!!document.querySelector('#shBody .upd-notes')", 9000)
         heads = await pg.evaluate("[...document.querySelectorAll('#shBody .upd-v')].map(h => h.textContent)") if ok else []
-        check("what's new: from 4.3.0 every newer version, newest first", heads[:2] == ["4.28.1", "4.28.0"] and heads[-1] == "4.4.0" and "4.3.0" not in heads, heads)
+        check("what's new: from 4.3.0 every newer version, newest first", heads[:2] == ["4.28.2", "4.28.1"] and heads[-1] == "4.4.0" and "4.3.0" not in heads, heads)
         check("what's new: the title says from which version", "from 4.3.0" in (await pg.text_content("#shTitle") or ""))
         await pg.close()
         # 4.7: junk reminder, new startup program, Optimize for games, last games, hardware rank
@@ -1819,14 +1834,25 @@ async def main():
         check("gpu (AMD): the sensors Windows gives (load), the rest says NVIDIA only", await wait_for(pg, "document.querySelector('[data-gl=temp]').textContent.includes('само за NVIDIA')", 4000))
         check("no page errors (AMD card)", not pg.errs, pg.errs)
         await pg.close()
-        # 42. 3.2: the new logo and credits
-        pg = await page(b, "?lang=en", start=None)
+        # 42. 3.2: the new logo, splash and credits
+        pg = await page(b, "?lang=en", start=None, splash=True)
+        check("splash: the mark's three pieces, filled and outlined", await pg.evaluate("document.querySelectorAll('#splash .sp-base path').length === 3 && document.querySelectorAll('#splash clipPath').length === 2"))
+        check("splash: the title bar's logo and name wait for the ones that fly in", await pg.evaluate("document.body.classList.contains('booting') && getComputedStyle(document.querySelector('#brand .logo')).opacity === '0'"))
+        check("splash: the name and the author", (await pg.text_content("#spName")) == "xKi4o Cleaner" and "by xKi4o" in await pg.text_content("#splash .sp-by"))
+        ok = await wait_for(pg, "document.getElementById('splash') && document.getElementById('splash').classList.contains('full') && +document.getElementById('spPct').textContent === 100", 9000)
+        check("splash: ends at 100% (full) before anything moves", ok)
+        ok = await wait_for(pg, "document.getElementById('splash') && document.getElementById('splash').classList.contains('fly')", 3000)
+        moving = await pg.evaluate("document.getAnimations().map(a => a.effect && a.effect.target && (a.effect.target.id || a.effect.target.className)).filter(Boolean).join()")
+        check("splash: the logo and the name fly to the title bar, the app opens out of the logo", ok and "spLogo" in moving and "spName" in moving and "shell" in moving and "sp-ghost" in moving, moving[:300])
+        ok = await wait_for(pg, "!document.getElementById('splash') && !document.body.classList.contains('booting')", 5000)
+        check("splash: then it is gone, the real title bar logo shows, nothing stays clipped", ok and await pg.evaluate("getComputedStyle(document.querySelector('#brand .logo')).opacity === '1' && !document.querySelector('.shell').style.clipPath && !document.getElementById('winbar').style.clipPath"))
+        await wait_for(pg, "!document.getElementById('splash')", 9000)
         await pg.evaluate("go('credits')")
         bg = await pg.evaluate("getComputedStyle(document.getElementById('creditHero')).backgroundImage")
         check("credits: the Graphite look (no blue)", "42, 157, 255" not in bg and "47, 107, 255" not in bg and "70, 190, 154" in bg, bg[:200])
         check("credits: the new mark", "svg" in await pg.evaluate("getComputedStyle(document.querySelector('.cr-logo')).backgroundImage"))
         check("scrollbars: the app's own everywhere (not Windows' white ones)", await pg.evaluate("[...document.styleSheets].some(ss => [...ss.cssRules].some(r => r.selectorText === '::-webkit-scrollbar-thumb'))") and await pg.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark")
-        check("no page errors (logo, credits)", not pg.errs, pg.errs)
+        check("no page errors (logo, splash, credits)", not pg.errs, pg.errs)
         await pg.close()
         # 40. 3.1: PC health as a dashboard: live cards, the welcome, quick settings, the theme
         pg = await page(b, "?lang=en", w=1440, h=900, start=None)

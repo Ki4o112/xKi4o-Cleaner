@@ -3,6 +3,20 @@
 Every version has an English and a Bulgarian list. The app shows the list of
 a new version before it updates, and once after updating.
 
+## 4.28.2 — 2026-12-11
+
+### English
+#### A shorter opening screen
+- The opening screen (the logo that fills with liquid and flies into the title bar) is back, but much shorter: about 2 seconds in all instead of about 8, and never longer than that even if the first scan is slow. The first scan goes on behind it.
+- The Focus question comes right after it; the "what's new" list and the update check wait for the answer, so nothing stacks on top.
+- Includes 4.28.1 and 4.28.0: lighter when idle, the Clean now button after a scan, the menu measured once per frame.
+
+### Български
+#### По-кратък начален екран
+- Началният екран (логото, което се пълни с течност и отлита към заглавната лента) се връща, но е много по-кратък: около 2 секунди общо вместо около 8 и никога повече, дори първото сканиране да е бавно. То продължава отзад.
+- Въпросът за Фокус идва веднага след него; списъкът „Какво е новото" и проверката за обновление чакат отговора, за да не се трупат отгоре.
+- Включва 4.28.1 и 4.28.0: по-леко в покой, бутонът „Clean now" след сканиране, менюто се мери веднъж на кадър.
+
 ## 4.28.1 — 2026-12-11
 
 ### English
