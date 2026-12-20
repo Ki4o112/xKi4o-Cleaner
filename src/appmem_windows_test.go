@@ -48,13 +48,30 @@ func TestAppMemory(t *testing.T) {
 		for i := 0; i < 90 && !strings.Contains(diag.String(), `"why":"boot"`); i++ {
 			time.Sleep(500 * time.Millisecond)
 		}
-		time.Sleep(settle)
-		raw, err := queryProcesses()
-		if err != nil {
-			t.Fatal(err)
+		// the peak while it settles (the start page's reads come and go), then the end
+		var raw []rawProc
+		var tree map[uint32]bool
+		var peak uint64
+		peakPS := 0
+		for end := time.Now().Add(settle); time.Now().Before(end); time.Sleep(500 * time.Millisecond) {
+			var err error
+			if raw, err = queryProcesses(); err != nil {
+				t.Fatal(err)
+			}
+			tree = descendants(raw, uint32(cmd.Process.Pid))
+			tree[uint32(cmd.Process.Pid)] = true
+			var sum uint64
+			ps := 0
+			for _, p := range raw {
+				if tree[p.pid] {
+					sum += p.privateBytes
+					if strings.EqualFold(p.name, "powershell.exe") {
+						ps++
+					}
+				}
+			}
+			peak, peakPS = max(peak, sum), max(peakPS, ps)
 		}
-		tree := descendants(raw, uint32(cmd.Process.Pid))
-		tree[uint32(cmd.Process.Pid)] = true
 		type row struct {
 			name     string
 			n        int
@@ -82,7 +99,7 @@ func TestAppMemory(t *testing.T) {
 		}
 		sort.Slice(rows, func(i, j int) bool { return rows[i].priv > rows[j].priv })
 		var b strings.Builder
-		fmt.Fprintf(&b, "memory %s: %d processes, private %d MB, working set %d MB", label, len(tree), priv>>20, ws>>20)
+		fmt.Fprintf(&b, "memory %s: peak private %d MB (at most %d PowerShells at once); at the end %d processes, private %d MB, working set %d MB", label, peak>>20, peakPS, len(tree), priv>>20, ws>>20)
 		for _, r := range rows {
 			fmt.Fprintf(&b, "\n    %-28s x%d  private %4d MB  working set %4d MB", r.name, r.n, r.priv>>20, r.ws>>20)
 		}
