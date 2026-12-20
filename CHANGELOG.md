@@ -3,6 +3,42 @@
 Every version has an English and a Bulgarian list. The app shows the list of
 a new version before it updates, and once after updating.
 
+## 4.28.5 — 2026-12-20
+
+### English
+#### Why the app took so much memory — and what changed
+- Measured on a real Windows machine, 10 seconds after opening: the app itself (Go) took about 40–50 MB and the window (WebView2) about 200 MB. The biggest part was neither: **six PowerShell processes** the start page started at once to read the drives, the disks' health, the restore points, the boot time, the battery and the system information — about 65–120 MB each, 312–401 MB together, plus the processor time to start each one (on a weak PC about a second each). Rust would not have helped here: the code was not the problem, the six programs it started were.
+- **Drives without PowerShell**: the list of drives (letter, name, size, free space, which disk, SSD or HDD) is now read straight from Windows, in microseconds instead of 1.8 seconds, with the same answers (checked against the old PowerShell result on the test machine). SSD or HDD is told the way Windows' own Optimize Drives does it (whether the disk has a seek delay).
+- **No PowerShell for the battery on a desktop**: when Windows says there is no battery, the app no longer starts a PowerShell to find that out.
+- **At most two background PowerShells at a time**: the disk health, restore points, boot time, battery and system information reads now wait their turn instead of all starting together. Measured: at most 2 PowerShells at once instead of 6. How much memory that saves at its peak depends on which reads overlap (each PowerShell takes 65–250 MB depending on what it loads): in the test run with the final setting the open app peaked at 334 MB in its first 10 seconds, and at 517 MB a little later when two heavy reads overlapped; before, with six at once, 568–649 MB. Actions you start (an uninstall, a repair, a cleanup) never wait for these.
+- **The window gives memory back when not in use**: while the app is minimized or hidden in the tray, WebView2 is asked to use less memory (its "low memory target"), and back to normal when it shows. Measured after minimizing for 20 seconds: WebView2 went from about 200 to 171 MB private, 439 to 314 MB in RAM (part of that is Chromium's own when a window is hidden; the two are not separated). An older WebView2 without this simply ignores it.
+
+#### Faster updates — on slow and fast connections
+- The update now downloads the program **packed (gzip)**: about 5.2 MB instead of 13.3 MB, so 2.6 times less to download. On a slow connection that is the difference between about 20 and 8 seconds (at 5 Mbit/s); unpacking takes about 65 ms.
+- Checked twice: the packed file against the SHA-256 GitHub gives for it, and the unpacked program against the size and SHA-256 GitHub gives for the program itself; and it must be a Windows program. A broken or changed download is refused and never put in place.
+- The release has both files. Older versions keep downloading the unpacked one as before; from this version on the app takes the packed one when it is there.
+
+#### Measured on purpose, not changed
+- The window's memory while it is open (about 200 MB for WebView2's six processes) is Chromium's own and stays the same in any language.
+- The remaining PowerShell reads (disk health, restore points, boot time, system information) are next in line for native code; for now they only run two at a time.
+
+### Български
+#### Защо програмата взимаше толкова памет — и какво се промени
+- Измерено на истински Windows 10 секунди след отваряне: самата програма (Go) взимаше около 40–50 MB, а прозорецът (WebView2) около 200 MB. Най-голямата част не беше нито едното: **шест процеса PowerShell**, които началната страница пускаше наведнъж, за да прочете дисковете, здравето им, точките за възстановяване, времето за стартиране, батерията и системната информация — по около 65–120 MB всеки, 312–401 MB общо, плюс процесорното време за старта на всеки (на слаб компютър около секунда всеки). Rust не би помогнал тук: проблемът не беше кодът, а шестте програми, които пускаше.
+- **Дисковете без PowerShell**: списъкът с дискове (буква, име, размер, свободно място, кой диск, SSD или HDD) вече се чете направо от Windows, за микросекунди вместо 1,8 секунди, със същите отговори (сверено със стария PowerShell резултат на тестовата машина). SSD или HDD се познава както го прави самият Windows в „Оптимизиране на устройства" (дали дискът има закъснение при търсене).
+- **Без PowerShell за батерията на настолен компютър**: когато Windows казва, че няма батерия, програмата вече не пуска PowerShell, за да разбере това.
+- **Най-много два фонови PowerShell наведнъж**: четенето на здравето на дисковете, точките за възстановяване, времето за стартиране, батерията и системната информация вече чака реда си, вместо всички да тръгват заедно. Измерено: най-много 2 PowerShell едновременно вместо 6. Колко памет спестява това в пика зависи от това кои четения се застъпват (всеки PowerShell взима 65–250 MB според това какво зарежда): в тестовото пускане с окончателната настройка отворената програма стигна 334 MB в първите 10 секунди и 517 MB малко по-късно, когато се застъпиха две тежки четения; преди, с шест наведнъж, 568–649 MB. Действията, които ти пускаш (деинсталиране, поправка, почистване), никога не чакат тези четения.
+- **Прозорецът връща памет, когато не се ползва**: докато програмата е минимизирана или скрита в системния трей, WebView2 е помолен да ползва по-малко памет („цел за ниска памет"), и обратно на нормално, когато се покаже. Измерено след 20 секунди минимизиране: WebView2 падна от около 200 на 171 MB лична памет, от 439 на 314 MB в RAM (част от това е собственото поведение на Chromium при скрит прозорец; двете не са разделени). По-стар WebView2 без тази възможност просто я пренебрегва.
+
+#### По-бързи обновления — при бавна и при бърза връзка
+- Обновлението вече сваля програмата **пакетирана (gzip)**: около 5,2 MB вместо 13,3 MB, тоест 2,6 пъти по-малко за сваляне. При бавна връзка това е разликата между около 20 и 8 секунди (при 5 Mbit/s); разпакетирането отнема около 65 ms.
+- Проверява се двойно: пакетираният файл спрямо SHA-256, който GitHub дава за него, и разпакетираната програма спрямо размера и SHA-256, които GitHub дава за самата програма; и трябва да е програма за Windows. Повредено или подменено сваляне се отказва и никога не се слага на мястото на старата.
+- Изданието има и двата файла. По-старите версии продължават да свалят непакетирания както досега; от тази версия нататък програмата взима пакетирания, когато го има.
+
+#### Измерено нарочно, но не променено
+- Паметта на прозореца, докато е отворен (около 200 MB за шестте процеса на WebView2), е на самия Chromium и остава същата на какъвто и език да е програмата.
+- Останалите PowerShell четения (здраве на дисковете, точки за възстановяване, време за стартиране, системна информация) са следващите за замяна с вграден код; засега само вървят по две наведнъж.
+
 ## 4.28.4 — 2026-12-20
 
 ### English
