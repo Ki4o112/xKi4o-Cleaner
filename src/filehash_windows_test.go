@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/color"
 	"image/jpeg"
+	"math"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -58,12 +59,9 @@ func TestRustDHash(t *testing.T) {
 	img := image.NewRGBA(image.Rect(0, 0, 3200, 2400))
 	for y := 0; y < 2400; y++ {
 		for x := 0; x < 3200; x++ {
-			dx, dy := float64(x-1100), float64(y-900)
-			v := uint8(40 + 150*float64(x)/3200)
-			if dx*dx+dy*dy < 600*600 {
-				v = 230
-			}
-			img.SetRGBA(x, y, color.RGBA{v, uint8(255 - int(v)/2), uint8(y * 255 / 2400), 255})
+			// light and shade like a photo (a flat picture has no stable fingerprint in any reader)
+			v := 128 + 90*math.Sin(float64(x)/230)*math.Cos(float64(y)/310)
+			img.SetRGBA(x, y, color.RGBA{uint8(v), uint8(v * .8), uint8(255 - v*.6), 255})
 		}
 	}
 	var buf bytes.Buffer
