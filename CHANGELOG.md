@@ -3,6 +3,26 @@
 Every version has an English and a Bulgarian list. The app shows the list of
 a new version before it updates, and once after updating.
 
+## 4.28.4 — 2026-12-20
+
+### English
+#### Similar photos found faster — the second part in Rust
+- To compare photos, the app takes a 64-bit fingerprint of each picture. It used to decode every JPEG at its full size (12 million pixels for a phone photo) to read just a few hundred points of it. Now a Rust reader decodes JPEGs at 1/8 of their size, which skips most of the work, and takes the same fingerprint from that.
+- Measured on the Windows test machine: 22 ms instead of 54 ms per 7.7-megapixel JPEG (2.4x). In tests here: 18 instead of 79 ms for a 12-megapixel photo (4.3x), 68 instead of 164 ms for a progressive one (2.4x). It helps most on fast disks (SSD) and on weak processors; on a slow hard disk, reading the files stays the limit.
+- The fingerprints agree with the old ones: on photo-like pictures bit for bit, at full size, at half size, progressive JPEG and a PNG copy alike — so a JPEG and its PNG copy are still found together.
+- Safe with broken files: the Rust reader runs on its own thread with its own stack, so a broken picture ends only that thread, never the app. 3,000 deliberately damaged JPEGs were tried: 1,858 read, 1,142 refused, no crash. Pictures over 64 MB or 150 megapixels, PNG, GIF and CMYK JPEGs, and anything the Rust reader refuses go to the Go reader as before.
+- The whole-file hash from 4.28.3 measured again on another Windows test machine: 6,155 against 1,199 MB/s (5.1x; 2.6x on the first one — it depends on the processor).
+- Not moved to Rust, on purpose: the window (WebView2 draws it whatever the language), the scans of the disk and the registry (the disk and Windows are the limit there, not the code), the speed test (its scores must stay comparable with earlier ones) and the thumbnails of the found photos (only a few per search).
+
+### Български
+#### Подобните снимки се намират по-бързо — втората част на Rust
+- За да сравнява снимки, програмата снема 64-битов отпечатък от всяка. Досега декодираше всеки JPEG в пълния му размер (12 милиона пиксела за снимка от телефон), само за да прочете няколкостотин точки от него. Сега Rust декодира JPEG в 1/8 от размера, което прескача повечето работа, и снема същия отпечатък от него.
+- Измерено на тестовата Windows машина: 22 ms вместо 54 ms за JPEG от 7,7 мегапиксела (2,4 пъти). В тестовете тук: 18 вместо 79 ms за снимка от 12 мегапиксела (4,3 пъти), 68 вместо 164 ms за прогресивна (2,4 пъти). Най-много помага при бързи дискове (SSD) и слаби процесори; при бавен твърд диск границата остава четенето на файловете.
+- Отпечатъците съвпадат със старите: при снимки, подобни на истински, бит по бит — в пълен размер, в половин, при прогресивен JPEG и при PNG копие, така че JPEG и неговото PNG копие пак се намират заедно.
+- Безопасно с повредени файлове: Rust четецът работи в собствена нишка със собствен стек, така че повредена снимка спира само нея, никога програмата. Пробвани са 3 000 нарочно повредени JPEG: 1 858 прочетени, 1 142 отказани, нито един срив. Снимки над 64 MB или 150 мегапиксела, PNG, GIF и CMYK JPEG, както и всичко, което Rust откаже, отиват към Go четеца както досега.
+- Хешът на цели файлове от 4.28.3, измерен отново на друга тестова Windows машина: 6 155 срещу 1 199 MB/s (5,1 пъти; 2,6 пъти на първата — зависи от процесора).
+- Нарочно не е на Rust: прозорецът (WebView2 го рисува, на какъвто и език да е програмата), сканирането на диска и регистъра (там границата е дискът и Windows, не кодът), тестът за скорост (резултатите му трябва да остават сравними със старите) и миниатюрите на намерените снимки (само няколко на търсене).
+
 ## 4.28.3 — 2026-12-20
 
 ### English
