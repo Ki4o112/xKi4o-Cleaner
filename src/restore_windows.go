@@ -66,7 +66,7 @@ func restorePointList() rpList {
 	if !app.admin {
 		return rpList{Error: T("blocked.admin")}
 	}
-	out, _, err := runPS(time.Minute, rpListScript)
+	out, _, err := runPSRead(time.Minute, rpListScript)
 	out = strings.TrimSpace(out)
 	if err != nil {
 		return rpList{Error: err.Error()}

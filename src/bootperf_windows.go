@@ -31,7 +31,7 @@ func bootPerfRead(fresh bool) bootPerf {
 	if !fresh && bootPerfCache.v.Checked > 0 && time.Since(time.UnixMilli(bootPerfCache.v.Checked)) < 10*time.Minute {
 		return bootPerfCache.v
 	}
-	out, _, err := runPS(60*time.Second, bootPerfScript)
+	out, _, err := runPSRead(60*time.Second, bootPerfScript)
 	var recs []bootRec
 	jerr := json.Unmarshal([]byte(strings.TrimSpace(out)), &recs)
 	v := bootSummary(recs)

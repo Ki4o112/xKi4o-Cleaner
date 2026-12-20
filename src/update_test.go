@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -38,6 +40,16 @@ func TestReleaseInfo(t *testing.T) {
 	v, a := releaseInfo(r, "2.6.1")
 	if !v.Newer || v.Latest != "2.7.0" || !v.CanInstall || a == nil || a.URL != good.URL || v.Notes != r.Body {
 		t.Fatalf("%+v %+v", v, a)
+	}
+	if a.Gz != nil || v.Size != good.Size {
+		t.Errorf("no packed exe in the release, yet %+v, size %d", a.Gz, v.Size)
+	}
+	// the packed exe of this repository is used (a foreign one never), and its size is shown
+	gz := ghAsset{Name: "xKi4oCleaner.exe.gz", URL: "https://github.com/" + updateRepo + "/releases/download/v2.7.0/xKi4oCleaner.exe.gz", Size: 2 << 20}
+	r2 := r
+	r2.Assets = append([]ghAsset{{Name: "xKi4oCleaner.exe.gz", URL: "https://evil.example/xKi4oCleaner.exe.gz", Size: 1 << 20}}, append(append([]ghAsset(nil), r.Assets...), gz)...)
+	if v, a := releaseInfo(r2, "2.6.1"); a == nil || a.Gz == nil || a.Gz.URL != gz.URL || v.Size != gz.Size {
+		t.Errorf("packed exe: %+v %+v", v, a)
 	}
 	// a release without the exe can be shown, not installed
 	r.Assets = r.Assets[:1]
@@ -122,6 +134,65 @@ func TestDownloadVerified(t *testing.T) {
 		bad := filepath.Join(dir, "bad.exe")
 		err := downloadVerified(context.Background(), c.a, bad, nil)
 		if !errors.Is(err, c.want) {
+			t.Errorf("%s: %v, want %v", name, err, c.want)
+		}
+		if _, err := os.Stat(bad); !os.IsNotExist(err) {
+			t.Errorf("%s: a refused download was left on disk", name)
+		}
+	}
+}
+
+// The gzip-packed exe: downloaded instead, unpacked, and both checked.
+func TestDownloadVerifiedGz(t *testing.T) {
+	exe := append([]byte("MZ"), []byte(strings.Repeat("program bytes ", 40000))...)
+	pack := func(b []byte) []byte {
+		var buf bytes.Buffer
+		zw, _ := gzip.NewWriterLevel(&buf, gzip.BestCompression)
+		_, _ = zw.Write(b)
+		_ = zw.Close()
+		return buf.Bytes()
+	}
+	gz := pack(exe)
+	broken := append([]byte(nil), gz...)
+	broken[len(broken)/2] ^= 0xff
+	notExe := pack(append([]byte("PK"), exe[2:]...))
+	sum := func(b []byte) string { s := sha256.Sum256(b); return "sha256:" + hex.EncodeToString(s[:]) }
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/exe":
+			t.Error("the exe was downloaded although the packed one is there")
+		case "/gz":
+			_, _ = w.Write(gz)
+		case "/broken":
+			_, _ = w.Write(broken)
+		case "/notexe":
+			_, _ = w.Write(notExe)
+		}
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	dst := filepath.Join(dir, "new.exe")
+	var last int64
+	a := ghAsset{URL: srv.URL + "/exe", Size: int64(len(exe)), Digest: sum(exe), Gz: &ghAsset{URL: srv.URL + "/gz", Size: int64(len(gz)), Digest: sum(gz)}}
+	if err := downloadVerified(context.Background(), a, dst, func(done, total int64) { last = done }); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(dst); !bytes.Equal(b, exe) || last != int64(len(gz)) {
+		t.Fatalf("saved %d bytes (want %d), progress ended at %d (want %d)", len(b), len(exe), last, len(gz))
+	}
+	for name, c := range map[string]struct {
+		a    ghAsset
+		want error
+	}{
+		"packed hash":   {ghAsset{Size: a.Size, Digest: a.Digest, Gz: &ghAsset{URL: srv.URL + "/gz", Size: int64(len(gz)), Digest: sum(exe)}}, errBadHash},
+		"unpacked hash": {ghAsset{Size: a.Size, Digest: sum(gz), Gz: a.Gz}, errBadHash},
+		"unpacked size": {ghAsset{Size: a.Size + 1, Gz: a.Gz}, errBadFile},
+		"broken pack":   {ghAsset{Size: a.Size, Gz: &ghAsset{URL: srv.URL + "/broken", Size: int64(len(broken))}}, errBadFile},
+		"not an exe":    {ghAsset{Gz: &ghAsset{URL: srv.URL + "/notexe", Size: int64(len(notExe))}}, errBadFile},
+		"packed size":   {ghAsset{Size: a.Size, Gz: &ghAsset{URL: srv.URL + "/gz", Size: 100}}, errBadFile},
+	} {
+		bad := filepath.Join(dir, "bad.exe")
+		if err := downloadVerified(context.Background(), c.a, bad, nil); !errors.Is(err, c.want) {
 			t.Errorf("%s: %v, want %v", name, err, c.want)
 		}
 		if _, err := os.Stat(bad); !os.IsNotExist(err) {

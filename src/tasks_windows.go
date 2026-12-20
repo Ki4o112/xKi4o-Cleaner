@@ -4,11 +4,11 @@ package main
 
 import (
 	"encoding/binary"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -241,24 +241,11 @@ type driveRow struct {
 	System bool   `json:"system,omitempty"`
 }
 
-const drivesScript = `$r=@(); foreach ($v in (Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Fixed' } | Sort-Object DriveLetter)) { ` +
-	`$m='Unknown'; $dn=''; try { $p=Get-Partition -DriveLetter $v.DriveLetter -ErrorAction Stop; $dn=[string]$p.DiskNumber; ` +
-	`$pd=Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.DeviceId -eq [string]$p.DiskNumber } | Select-Object -First 1; ` +
-	`if ($pd) { $m=[string]$pd.MediaType } } catch {}; ` +
-	`$r += [pscustomobject]@{ letter=[string]$v.DriveLetter; label=[string]$v.FileSystemLabel; total=[int64]$v.Size; free=[int64]$v.SizeRemaining; media=$m; disk=$dn } }; ` +
-	`ConvertTo-Json -InputObject @($r) -Compress`
-
+// getDrives: the fixed drives with label, size, free space, the physical
+// disk's number and its kind, read straight from Windows (it was a
+// PowerShell, one of the several the start page started together).
 func getDrives() []driveRow {
-	out, _, err := runPS(90*time.Second, drivesScript)
 	var rows []driveRow
-	if err == nil && json.Unmarshal([]byte(out), &rows) == nil && len(rows) > 0 {
-		for i := range rows {
-			rows[i].System = strings.EqualFold(rows[i].Letter+":", systemDrive())
-		}
-		return rows
-	}
-	// Fallback without media type.
-	rows = nil
 	mask, _ := windows.GetLogicalDrives()
 	for i := 0; i < 26; i++ {
 		if mask&(1<<uint(i)) == 0 {
@@ -270,9 +257,69 @@ func getDrives() []driveRow {
 			continue
 		}
 		t, f := diskSpace(root)
-		rows = append(rows, driveRow{Letter: root[:1], Total: int64(t), Free: int64(f), Media: "Unknown", System: strings.EqualFold(root[:2], systemDrive())})
+		r := driveRow{Letter: root[:1], Total: int64(t), Free: int64(f), Media: "Unknown", System: strings.EqualFold(root[:2], systemDrive())}
+		var label [windows.MAX_PATH + 1]uint16
+		if windows.GetVolumeInformation(rp, &label[0], uint32(len(label)), nil, nil, nil, nil, 0) == nil {
+			r.Label = windows.UTF16ToString(label[:])
+		}
+		if n, ok := volumeDiskNumber(root[:2]); ok {
+			r.Disk = strconv.Itoa(int(n))
+			r.Media = diskMediaKind(n)
+		}
+		rows = append(rows, r)
 	}
 	return rows
+}
+
+// volumeDiskNumber: the physical disk a volume ("C:") is on.
+func volumeDiskNumber(vol string) (uint32, bool) {
+	h, err := openDevice(`\\.\` + vol)
+	if err != nil {
+		return 0, false
+	}
+	defer windows.CloseHandle(h)
+	var dn struct{ deviceType, number, partition uint32 } // STORAGE_DEVICE_NUMBER
+	var got uint32
+	const ioctlStorageGetDeviceNumber = 0x2D1080
+	if windows.DeviceIoControl(h, ioctlStorageGetDeviceNumber, nil, 0, (*byte)(unsafe.Pointer(&dn)), uint32(unsafe.Sizeof(dn)), &got, nil) != nil {
+		return 0, false
+	}
+	return dn.number, true
+}
+
+// diskMediaKind: "HDD" when the disk has a seek penalty (a spinning disk),
+// "SSD" when not: the test Windows' own Optimize Drives uses.
+func diskMediaKind(n uint32) string {
+	h, err := openDevice(`\\.\PhysicalDrive` + strconv.Itoa(int(n)))
+	if err != nil {
+		return "Unspecified"
+	}
+	defer windows.CloseHandle(h)
+	q := struct{ propertyID, queryType uint32 }{7, 0} // StorageDeviceSeekPenaltyProperty, PropertyStandardQuery
+	var d struct {
+		version, size uint32
+		seekPenalty   byte
+		_             [3]byte
+	}
+	var got uint32
+	const ioctlStorageQueryProperty = 0x2D1400
+	if windows.DeviceIoControl(h, ioctlStorageQueryProperty, (*byte)(unsafe.Pointer(&q)), uint32(unsafe.Sizeof(q)), (*byte)(unsafe.Pointer(&d)), uint32(unsafe.Sizeof(d)), &got, nil) != nil || got < 9 {
+		return "Unspecified"
+	}
+	if d.seekPenalty != 0 {
+		return "HDD"
+	}
+	return "SSD"
+}
+
+// openDevice opens a volume or disk only to ask it questions (no access
+// rights needed, so it works without admin).
+func openDevice(path string) (windows.Handle, error) {
+	p, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return 0, err
+	}
+	return windows.CreateFile(p, 0, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE, nil, windows.OPEN_EXISTING, 0, 0)
 }
 
 // ---------------------------------------------------------------- repair

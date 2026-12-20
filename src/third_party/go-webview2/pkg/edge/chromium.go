@@ -153,11 +153,14 @@ func (e *Chromium) Eval(script string) {
 }
 
 func (e *Chromium) Show() error {
+	e.SetMemoryLow(false)
 	return e.controller.PutIsVisible(true)
 }
 
 func (e *Chromium) Hide() error {
-	return e.controller.PutIsVisible(false)
+	err := e.controller.PutIsVisible(false)
+	e.SetMemoryLow(true) // hidden in the tray: WebView2 gives memory back
+	return err
 }
 
 func (e *Chromium) QueryInterface(_, _ uintptr) uintptr {

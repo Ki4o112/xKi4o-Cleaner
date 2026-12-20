@@ -46,7 +46,7 @@ func diskHealthList(fresh bool) dhView {
 		return dhCache.v
 	}
 	v := dhView{Checked: time.Now().UnixMilli(), Disks: []diskHealth{}}
-	out, _, err := runPS(90*time.Second, diskHealthScript)
+	out, _, err := runPSRead(90*time.Second, diskHealthScript)
 	var ds []diskHealth
 	if jerr := json.Unmarshal([]byte(out), &ds); jerr != nil {
 		v.Error = T("dh.err.read")

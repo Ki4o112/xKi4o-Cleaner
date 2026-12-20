@@ -86,6 +86,18 @@ func runQuietCtx(parent context.Context, timeout time.Duration, name string, arg
 	return decodeOutput(out.Bytes()), code, err
 }
 
+// psReads: at most two background reads by PowerShell at a time. The start
+// page asks for several together, and each PowerShell takes about 65 MB and
+// a second of a weak processor just to start.
+var psReads = make(chan struct{}, 2)
+
+// runPSRead is runPS for a read the page makes on its own (not a click).
+func runPSRead(timeout time.Duration, script string) (string, int, error) {
+	psReads <- struct{}{}
+	defer func() { <-psReads }()
+	return runPS(timeout, script)
+}
+
 // runPS runs a Windows PowerShell script hidden. Output is UTF-8.
 func runPS(timeout time.Duration, script string) (string, int, error) {
 	return runPSCtx(context.Background(), timeout, script)

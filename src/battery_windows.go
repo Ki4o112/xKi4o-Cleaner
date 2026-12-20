@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unsafe"
 )
 
 const batteryScript = `$ErrorActionPreference = 'SilentlyContinue'
@@ -22,6 +23,11 @@ if ($st) { $o.remaining = [int64]$st.RemainingCapacity; $o.onAC = [bool]$st.Powe
 $o | ConvertTo-Json -Compress`
 
 func batteryInfo() batDetail {
+	if batteryAbsent() { // a desktop: no PowerShell to learn that there is no battery
+		var b batDetail
+		b.finish()
+		return b
+	}
 	out, _, err := runPS(30*time.Second, batteryScript)
 	var b batDetail
 	if jerr := json.Unmarshal([]byte(strings.TrimSpace(out)), &b); jerr != nil {
@@ -39,6 +45,16 @@ func batteryInfo() batDetail {
 	}
 	b.finish()
 	return b
+}
+
+// batteryAbsent: Windows says for sure there is no system battery (flag 128).
+func batteryAbsent() bool {
+	var st struct {
+		acLine, flag, percent, saver uint8
+		life, full                   uint32
+	}
+	r, _, _ := procGetSystemPowerStatus.Call(uintptr(unsafe.Pointer(&st)))
+	return r != 0 && st.flag == 128
 }
 
 // batteryReport: Windows' own detailed battery report (powercfg), opened

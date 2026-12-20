@@ -38,7 +38,12 @@ jobs:
         run: GOOS=windows GOARCH=amd64 go vet ./src
 
       - name: Build
-        run: CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o xKi4oCleaner.exe ./src
+        run: |
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o xKi4oCleaner.exe ./src
+          # the same exe packed, for the in-app update (about 40% of the size to download)
+          gzip -9 -n -k xKi4oCleaner.exe
+          gzip -t xKi4oCleaner.exe.gz
+          ls -l xKi4oCleaner.exe xKi4oCleaner.exe.gz
 
       - uses: actions/upload-artifact@v4
         with:
@@ -73,6 +78,8 @@ jobs:
             echo "**xKi4oCleaner.exe** — Windows 10 / 11 (64-bit), one portable file, no installer."
             echo
             echo "SHA-256: \`$(sha256sum xKi4oCleaner.exe | cut -d' ' -f1)\`"
+            echo
+            echo "*xKi4oCleaner.exe.gz* is the same program packed; the app's own update downloads it (smaller and faster)."
           } >> notes.md
           cat notes.md
 
@@ -81,4 +88,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VER: ${{ steps.ver.outputs.ver }}
-        run: gh release create "v$VER" xKi4oCleaner.exe --target "$GITHUB_SHA" --title "xKi4o Cleaner $VER" --notes-file notes.md --latest
+        run: gh release create "v$VER" xKi4oCleaner.exe xKi4oCleaner.exe.gz --target "$GITHUB_SHA" --title "xKi4o Cleaner $VER" --notes-file notes.md --latest

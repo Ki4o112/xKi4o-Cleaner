@@ -31,3 +31,8 @@ xKi4o Cleaner:
 - The `cmd/` demo folder was removed.
 - `WindowOptions.Hidden`: the window is made without being shown (the app
   started in the tray shows no empty window while WebView2 starts).
+- **Memory target while hidden** (`pkg/edge/ICoreWebView2_19.go`): `Hide`
+  sets WebView2's memory target to low (`ICoreWebView2_19`,
+  `put_MemoryUsageTargetLevel`, vtable slot 120 by WebView2.h of SDK
+  1.0.2210.55) and `Show` back to normal, so the app in the tray gives
+  memory back. An older WebView2 runtime without the interface: nothing.

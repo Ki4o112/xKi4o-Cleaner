@@ -7,12 +7,15 @@ package main
 // put in place of the running one.
 
 import (
+	"compress/flate"
+	"compress/gzip"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"net/http"
 	"net/url"
@@ -35,10 +38,11 @@ var (
 )
 
 type ghAsset struct {
-	Name   string `json:"name"`
-	URL    string `json:"browser_download_url"`
-	Size   int64  `json:"size"`
-	Digest string `json:"digest"` // "sha256:<hex>" (GitHub adds it to new uploads)
+	Name   string   `json:"name"`
+	URL    string   `json:"browser_download_url"`
+	Size   int64    `json:"size"`
+	Digest string   `json:"digest"` // "sha256:<hex>" (GitHub adds it to new uploads)
+	Gz     *ghAsset `json:"-"`      // the same exe gzip-packed (<exe>.gz), downloaded instead when there
 }
 
 type ghRelease struct {
@@ -116,6 +120,11 @@ func releaseInfo(r ghRelease, current string) (updateInfo, *ghAsset) {
 		a := &r.Assets[i]
 		if strings.EqualFold(a.Name, updateAsset) && strings.HasPrefix(a.URL, prefix) && a.Size > 0 && a.Size < updateMax {
 			v.CanInstall, v.Size = true, a.Size
+			for j := range r.Assets {
+				if g := &r.Assets[j]; strings.EqualFold(g.Name, updateAsset+".gz") && strings.HasPrefix(g.URL, prefix) && g.Size > 0 && g.Size < updateMax {
+					a.Gz, v.Size = g, g.Size // about 40% of the exe to download
+				}
+			}
 			return v, a
 		}
 	}
@@ -183,9 +192,16 @@ func checkUpdate() updateInfo {
 
 // downloadVerified saves the release's exe to dst and checks it: the size
 // GitHub gave, the SHA-256 GitHub gave (when it gave one), and that it is a
-// Windows program. Only github.com and its download hosts are accepted.
+// Windows program. Only github.com and its download hosts are accepted. When
+// the release has the exe gzip-packed too (a.Gz), that is downloaded instead
+// (about 40% of the size) and both are checked: the packed file as GitHub
+// gave it, and the exe it unpacks to against the exe's own size and SHA-256.
 func downloadVerified(ctx context.Context, a ghAsset, dst string, progress func(done, total int64)) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, a.URL, nil)
+	get := a
+	if a.Gz != nil {
+		get = *a.Gz
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, get.URL, nil)
 	if err != nil {
 		return err
 	}
@@ -220,12 +236,23 @@ func downloadVerified(ctx context.Context, a ghAsset, dst string, progress func(
 			_ = os.Remove(dst)
 		}
 	}()
+	// what comes over the network: counted (the progress), size-limited and hashed
+	in := &dlReader{r: resp.Body, h: sha256.New(), limit: get.Size, progress: progress}
+	var body io.Reader = in
+	if a.Gz != nil {
+		zr, err := gzip.NewReader(in)
+		if err != nil {
+			return errBadFile
+		}
+		zr.Multistream(false)
+		body = zr
+	}
 	h := sha256.New()
 	var done int64
 	buf := make([]byte, 256<<10)
 	head := make([]byte, 0, 2)
 	for {
-		n, rerr := resp.Body.Read(buf)
+		n, rerr := body.Read(buf)
 		if n > 0 {
 			if len(head) < 2 {
 				head = append(head, buf[:min(n, 2-len(head))]...)
@@ -238,21 +265,30 @@ func downloadVerified(ctx context.Context, a ghAsset, dst string, progress func(
 			if done > updateMax || (a.Size > 0 && done > a.Size) {
 				return errBadFile
 			}
-			if progress != nil {
-				progress(done, a.Size)
-			}
 		}
 		if rerr == io.EOF {
 			break
+		}
+		var corrupt flate.CorruptInputError
+		if errors.Is(rerr, errBadFile) || errors.Is(rerr, gzip.ErrChecksum) || errors.Is(rerr, gzip.ErrHeader) || errors.As(rerr, &corrupt) {
+			return errBadFile
 		}
 		if rerr != nil {
 			return rerr
 		}
 	}
-	if (a.Size > 0 && done != a.Size) || string(head) != "MZ" {
+	if a.Gz != nil {
+		if _, err := io.Copy(io.Discard, in); err != nil { // anything after the packed exe still counts
+			if errors.Is(err, errBadFile) {
+				return errBadFile
+			}
+			return err
+		}
+	}
+	if (get.Size > 0 && in.n != get.Size) || (a.Size > 0 && done != a.Size) || string(head) != "MZ" {
 		return errBadFile
 	}
-	if want, found := strings.CutPrefix(strings.ToLower(a.Digest), "sha256:"); found && want != hex.EncodeToString(h.Sum(nil)) {
+	if a.Gz != nil && !digestOK(get.Digest, in.h) || !digestOK(a.Digest, h) {
 		return errBadHash
 	}
 	if err := f.Sync(); err != nil {
@@ -260,6 +296,35 @@ func downloadVerified(ctx context.Context, a ghAsset, dst string, progress func(
 	}
 	ok = true
 	return nil
+}
+
+// digestOK: the SHA-256 GitHub gave ("sha256:<hex>") matches; none given counts as a match.
+func digestOK(digest string, h hash.Hash) bool {
+	want, found := strings.CutPrefix(strings.ToLower(digest), "sha256:")
+	return !found || want == hex.EncodeToString(h.Sum(nil))
+}
+
+// dlReader counts, limits and hashes the bytes of a download as they come.
+type dlReader struct {
+	r        io.Reader
+	h        hash.Hash
+	n, limit int64
+	progress func(done, total int64)
+}
+
+func (d *dlReader) Read(p []byte) (int, error) {
+	n, err := d.r.Read(p)
+	if n > 0 {
+		d.h.Write(p[:n])
+		d.n += int64(n)
+		if d.n > updateMax || (d.limit > 0 && d.n > d.limit) {
+			return n, errBadFile
+		}
+		if d.progress != nil {
+			d.progress(d.n, d.limit)
+		}
+	}
+	return n, err
 }
 
 func downloadHostOK(u *url.URL) bool {
