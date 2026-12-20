@@ -13,3 +13,6 @@ dist/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Rust build output
+src/rust/xkhash/target/

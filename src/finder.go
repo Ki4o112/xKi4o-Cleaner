@@ -19,7 +19,6 @@ package main
 // stays.
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"hash/crc64"
@@ -286,14 +285,17 @@ func partialHash(path string, size int64) (uint64, error) {
 
 var errStopped = errors.New("stopped")
 
-// fullHash is the SHA-256 of the whole file.
+// fullHash is the hash of the whole file: BLAKE3 in Rust on Windows, else SHA-256 (newFileHasher).
 func fullHash(path string, stop *atomic.Bool, done func(int64)) (string, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return "", err
 	}
 	defer f.Close()
-	h := sha256.New()
+	h := newFileHasher()
+	if c, ok := h.(interface{ free() }); ok {
+		defer c.free() // an early return (stopped, unreadable) still frees the Rust side
+	}
 	buf := make([]byte, 1<<20)
 	for {
 		if stop.Load() {
@@ -395,7 +397,7 @@ func findDupes(o findOpts, fs finderFS, stop *atomic.Bool, st *findStats) []dupG
 		return nil
 	}
 
-	// step 3: SHA-256 of the whole file (small files were read whole already)
+	// step 3: the hash of the whole file (small files were read whole already)
 	st.phase.Store("hash")
 	var total int64
 	for _, g := range groups {
