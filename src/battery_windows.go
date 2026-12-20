@@ -28,7 +28,7 @@ func batteryInfo() batDetail {
 		b.finish()
 		return b
 	}
-	out, _, err := runPS(30*time.Second, batteryScript)
+	out, _, err := runPSRead(30*time.Second, batteryScript)
 	var b batDetail
 	if jerr := json.Unmarshal([]byte(strings.TrimSpace(out)), &b); jerr != nil {
 		b = batDetail{OK: hasBattery()}

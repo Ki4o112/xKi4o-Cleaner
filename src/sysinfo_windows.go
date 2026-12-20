@@ -86,7 +86,7 @@ func systemInfo(refresh bool) sysInfo {
 
 func readSysInfo() sysInfo {
 	var si sysInfo
-	out, _, err := runPS(90*time.Second, sysInfoScript)
+	out, _, err := runPSRead(90*time.Second, sysInfoScript)
 	if jerr := json.Unmarshal([]byte(out), &si); jerr != nil || si.OS.Build == "" {
 		si = sysInfo{} // nothing usable: what Go can read itself
 		si.Error = T("si.err")
