@@ -288,28 +288,44 @@ func volumeDiskNumber(vol string) (uint32, bool) {
 }
 
 // diskMediaKind: "HDD" when the disk has a seek penalty (a spinning disk),
-// "SSD" when not: the test Windows' own Optimize Drives uses.
+// "SSD" when not or when it takes TRIM: what Windows' own Optimize Drives
+// goes by. "Unspecified" when the disk answers neither.
 func diskMediaKind(n uint32) string {
 	h, err := openDevice(`\\.\PhysicalDrive` + strconv.Itoa(int(n)))
 	if err != nil {
 		return "Unspecified"
 	}
 	defer windows.CloseHandle(h)
-	q := struct{ propertyID, queryType uint32 }{7, 0} // StorageDeviceSeekPenaltyProperty, PropertyStandardQuery
+	if seek, ok := storageFlag(h, 7); ok { // StorageDeviceSeekPenaltyProperty
+		if seek {
+			return "HDD"
+		}
+		return "SSD"
+	}
+	if trim, ok := storageFlag(h, 8); ok && trim { // StorageDeviceTrimProperty
+		return "SSD"
+	}
+	return "Unspecified"
+}
+
+// storageFlag asks a disk one yes/no property (IOCTL_STORAGE_QUERY_PROPERTY:
+// DEVICE_SEEK_PENALTY_DESCRIPTOR and DEVICE_TRIM_DESCRIPTOR have the same shape).
+func storageFlag(h windows.Handle, property uint32) (on, ok bool) {
+	q := struct {
+		propertyID, queryType uint32  // PropertyStandardQuery
+		_                     [4]byte // AdditionalParameters: drivers refuse a shorter query
+	}{propertyID: property}
 	var d struct {
 		version, size uint32
-		seekPenalty   byte
+		flag          byte
 		_             [3]byte
 	}
 	var got uint32
 	const ioctlStorageQueryProperty = 0x2D1400
 	if windows.DeviceIoControl(h, ioctlStorageQueryProperty, (*byte)(unsafe.Pointer(&q)), uint32(unsafe.Sizeof(q)), (*byte)(unsafe.Pointer(&d)), uint32(unsafe.Sizeof(d)), &got, nil) != nil || got < 9 {
-		return "Unspecified"
+		return false, false
 	}
-	if d.seekPenalty != 0 {
-		return "HDD"
-	}
-	return "SSD"
+	return d.flag != 0, true
 }
 
 // openDevice opens a volume or disk only to ask it questions (no access
