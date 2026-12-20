@@ -3,6 +3,22 @@
 Every version has an English and a Bulgarian list. The app shows the list of
 a new version before it updates, and once after updating.
 
+## 4.28.3 — 2026-12-20
+
+### English
+#### Duplicates found faster — the first part in Rust
+- The duplicate finder's heaviest step (reading every candidate file whole and fingerprinting it) now runs in a small Rust module with BLAKE3 instead of Go's SHA-256. Measured on the Windows test machine: 3,928 MB/s instead of 1,494 MB/s (2.6x). On older processors without the SHA instructions the gap is bigger: about 2,200 against 410 MB/s per core (about 5x, measured with those instructions turned off).
+- BLAKE3 is as safe as SHA-256 for telling identical files apart, and the same file gives the same result on every processor.
+- The module is built into the app. If it cannot be loaded, the app uses SHA-256 as before, so nothing breaks.
+- The rest of the app is unchanged: the disk is still the limit for most of the work, and Rust would not speed up the window itself.
+
+### Български
+#### Дубликатите се намират по-бързо — първата част на Rust
+- Най-тежката стъпка в търсенето на дубликати (четенето на всеки кандидат файл изцяло и снемането на отпечатък) вече върви в малък модул на Rust с BLAKE3 вместо SHA-256 на Go. Измерено на тестовата Windows машина: 3 928 MB/s вместо 1 494 MB/s (2,6 пъти). На по-стари процесори без SHA инструкциите разликата е по-голяма: около 2 200 срещу 410 MB/s на ядро (около 5 пъти, мерено с изключени такива инструкции).
+- BLAKE3 е също толкова сигурен като SHA-256 за различаване на еднакви файлове, а един и същ файл дава един и същ резултат на всеки процесор.
+- Модулът е вграден в програмата. Ако не може да се зареди, програмата ползва SHA-256 както досега, така че нищо не се чупи.
+- Останалото в програмата не е пипано: за повечето работа границата е дискът, а Rust не би ускорил самия прозорец.
+
 ## 4.28.2 — 2026-12-11
 
 ### English
