@@ -15214,7 +15214,7 @@ async function splashFinale(sp) {
   const a = mark.getBoundingClientRect(), b = tLogo ? tLogo.getBoundingClientRect() : null;
   const na = name.getBoundingClientRect(), nb = tName ? tName.getBoundingClientRect() : null;
   const fly = b && b.width > 0 && nb && nb.height > 0;
-  sp.classList.add("fly"); sp.classList.remove("live");
+  sp.classList.add("fly"); // stays "live" until it lands: during the short flight the app is still clipped, so the splash takes the drags
   // the app opens like an iris from the logo's centre
   const cx = a.left + a.width / 2, cy = a.top + a.height / 2, R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 40;
   const EASE_OPEN = "cubic-bezier(.7, 0, .2, 1)";

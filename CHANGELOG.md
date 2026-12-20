@@ -11,6 +11,7 @@ a new version before it updates, and once after updating.
 - BLAKE3 is as safe as SHA-256 for telling identical files apart, and the same file gives the same result on every processor.
 - The module is built into the app. If it cannot be loaded, the app uses SHA-256 as before, so nothing breaks.
 - The rest of the app is unchanged: the disk is still the limit for most of the work, and Rust would not speed up the window itself.
+- The window can be dragged by its top during the whole opening screen again (it did not respond during the last ~0.7 s).
 
 ### Български
 #### Дубликатите се намират по-бързо — първата част на Rust
@@ -18,6 +19,7 @@ a new version before it updates, and once after updating.
 - BLAKE3 е също толкова сигурен като SHA-256 за различаване на еднакви файлове, а един и същ файл дава един и същ резултат на всеки процесор.
 - Модулът е вграден в програмата. Ако не може да се зареди, програмата ползва SHA-256 както досега, така че нищо не се чупи.
 - Останалото в програмата не е пипано: за повечето работа границата е дискът, а Rust не би ускорил самия прозорец.
+- Прозорецът пак може да се влачи за горния край през целия начален екран (последните ~0,7 s не реагираше).
 
 ## 4.28.2 — 2026-12-11
 
