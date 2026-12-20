@@ -104,6 +104,15 @@ func TestAppMemory(t *testing.T) {
 			for _, r := range rows {
 				fmt.Fprintf(&b, "\n    %-28s x%d  private %4d MB  working set %4d MB", r.name, r.n, r.priv>>20, r.ws>>20)
 			}
+			for _, p := range raw {
+				if tree[p.pid] && strings.EqualFold(p.name, "powershell.exe") {
+					c := processCommandLine(p.pid)
+					if i := strings.Index(c, "SilentlyContinue'; "); i > 0 {
+						c = c[i+19:]
+					}
+					fmt.Fprintf(&b, "\n    a PowerShell still running: %.140s", c)
+				}
+			}
 			t.Log(b.String())
 		}
 		snap(label, settle)
