@@ -7,15 +7,19 @@ import (
 	"encoding/hex"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"sync"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
 
-// The duplicate finder's whole-file hash runs in Rust (BLAKE3, rust/xkhash):
-// about 5 times faster per core than SHA-256 on PCs without the SHA
-// instructions, and as safe. If the DLL cannot be loaded, SHA-256 as before.
+// The duplicate finder's heavy parts run in Rust (rust/xkhash): the
+// whole-file hash (BLAKE3, about 5 times faster per core than SHA-256 on PCs
+// without the SHA instructions, and as safe) and the similar-photo
+// fingerprint of JPEGs (read at 1/8 size). If the DLL cannot be loaded, the
+// Go code does both as before.
 //
 //go:embed rust/xkhash.dll
 var xkhashDLL []byte
@@ -24,6 +28,7 @@ var b3 struct {
 	once                sync.Once
 	ok                  bool
 	newP, update, final *windows.Proc
+	dhash               *windows.Proc
 }
 
 func loadB3() {
@@ -76,6 +81,9 @@ func loadB3() {
 	if b3.final, err = d.FindProc("xk_b3_finish"); err != nil {
 		return
 	}
+	if b3.dhash, err = d.FindProc("xk_dhash_jpeg"); err != nil {
+		return
+	}
 	b3.ok = true
 }
 
@@ -113,4 +121,33 @@ func newFileHasher() interface {
 		}
 	}
 	return sha256.New()
+}
+
+// fastDHash: the similar-photo fingerprint of a JPEG by the Rust reader, with
+// the picture's real size. ok=false: not a JPEG it reads (the Go reader then).
+func fastDHash(path string) (hash uint64, w, h int, ok bool) {
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".jpg", ".jpeg", ".jfif":
+	default:
+		return 0, 0, 0, false
+	}
+	b3.once.Do(loadB3)
+	if !b3.ok {
+		return 0, 0, 0, false
+	}
+	if fi, err := os.Stat(path); err != nil || fi.Size() == 0 || fi.Size() > 64<<20 {
+		return 0, 0, 0, false
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || len(data) == 0 {
+		return 0, 0, 0, false
+	}
+	var ow, oh uint32
+	r, _, _ := b3.dhash.Call(uintptr(unsafe.Pointer(&data[0])), uintptr(len(data)),
+		uintptr(unsafe.Pointer(&hash)), uintptr(unsafe.Pointer(&ow)), uintptr(unsafe.Pointer(&oh)))
+	runtime.KeepAlive(data)
+	if r != 0 {
+		return 0, 0, 0, false
+	}
+	return hash, int(ow), int(oh), true
 }

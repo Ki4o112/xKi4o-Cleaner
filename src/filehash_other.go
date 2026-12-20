@@ -11,3 +11,6 @@ func newFileHasher() interface {
 } {
 	return sha256.New()
 }
+
+// fastDHash: the Rust JPEG reader is Windows only; elsewhere the Go reader.
+func fastDHash(string) (uint64, int, int, bool) { return 0, 0, 0, false }

@@ -184,12 +184,16 @@ func findSimilar(o findOpts, fs finderFS, stop *atomic.Bool, st *findStats) []du
 					continue
 				}
 				st.current.Store(f.Path)
-				img, err := decodePicture(f.Path)
+				it := simItem{f: f}
+				if hh, w, h, ok := fastDHash(f.Path); ok { // a JPEG on Windows: Rust, at 1/8 size
+					it.hash, it.w, it.h = hh, w, h
+				} else if img, err := decodePicture(f.Path); err == nil {
+					it.hash, it.w, it.h = dHash(img), img.Bounds().Dx(), img.Bounds().Dy()
+				}
 				st.hashed.Add(f.Size)
-				if err != nil || img.Bounds().Dx() < simMinSide || img.Bounds().Dy() < simMinSide {
+				if it.w < simMinSide || it.h < simMinSide { // unreadable (0×0) or an icon
 					continue
 				}
-				it := simItem{f: f, hash: dHash(img), w: img.Bounds().Dx(), h: img.Bounds().Dy()}
 				mu.Lock()
 				items = append(items, it)
 				mu.Unlock()
