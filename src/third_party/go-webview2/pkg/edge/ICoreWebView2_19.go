@@ -4,7 +4,7 @@ import "unsafe"
 
 // SetMemoryLow sets WebView2's memory target (ICoreWebView2_19, patched in
 // for xKi4o Cleaner): low while the window is hidden in the tray, so WebView2
-// gives memory back; normal when it shows again. An older WebView2 runtime
+// gives memory back (also while minimized); normal when it shows again. An older WebView2 runtime
 // without it: nothing happens.
 func (e *Chromium) SetMemoryLow(low bool) {
 	if e.webview == nil {

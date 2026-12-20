@@ -58,6 +58,11 @@ type WebView interface {
 	// for xKi4o Cleaner). Must be called from the UI thread.
 	SetVisible(on bool)
 
+	// SetMemoryLow sets WebView2's memory target low while the app is not
+	// in use (minimized), normal again when it is (patched in for xKi4o
+	// Cleaner). Must be called from the UI thread.
+	SetMemoryLow(low bool)
+
 	// SetSize updates native window size. See Hint constants.
 	SetSize(w int, h int, hint Hint)
 

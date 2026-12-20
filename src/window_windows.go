@@ -87,9 +87,10 @@ var win struct {
 	inTray   atomic.Bool // hidden, with an icon in the notification area
 	quitting atomic.Bool // Exit was chosen in the tray menu: closing really ends the app
 	max      atomic.Bool
-	msgShow  uint32 // "come to the front", sent by a second copy of the app
-	msgTBar  uint32 // "TaskbarCreated": Explorer restarted, the tray icon must be added again
-	msgAuto  uint32 // "clean now", sent by the copy the automatic cleaning task started
+	memLow   atomic.Bool // minimized: WebView2's memory target is low
+	msgShow  uint32      // "come to the front", sent by a second copy of the app
+	msgTBar  uint32      // "TaskbarCreated": Explorer restarted, the tray icon must be added again
+	msgAuto  uint32      // "clean now", sent by the copy the automatic cleaning task started
 	trayIcon uintptr
 	noteUpd  atomic.Bool // the last Windows notification is about a new version
 }
@@ -205,6 +206,9 @@ func winHook(hwnd, msg, wp, lp uintptr) (uintptr, bool) {
 		}
 		return r, true
 	case wmSize:
+		if app.w != nil && win.memLow.Swap(wp == sizeMinimized) != (wp == sizeMinimized) {
+			app.w.SetMemoryLow(wp == sizeMinimized) // not in use while minimized: WebView2 gives memory back
+		}
 		if wp != sizeMinimized {
 			m := wp == sizeMaximized
 			if win.max.Swap(m) != m {

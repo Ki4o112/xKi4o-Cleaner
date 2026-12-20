@@ -49,6 +49,7 @@ type browser interface {
 	Focus()
 	Show() error
 	Hide() error
+	SetMemoryLow(low bool)
 }
 
 type webview struct {
@@ -468,6 +469,9 @@ func (w *webview) SetVisible(on bool) {
 	_ = w.browser.NotifyParentWindowPositionChanged()
 	w.browser.Resize()
 }
+
+// SetMemoryLow: WebView2's memory target, low while minimized (patched in for xKi4o Cleaner).
+func (w *webview) SetMemoryLow(low bool) { w.browser.SetMemoryLow(low) }
 
 func (w *webview) Destroy() {
 	_, _, _ = w32.User32PostMessageW.Call(w.hwnd, w32.WMClose, 0, 0)

@@ -35,4 +35,4 @@ xKi4o Cleaner:
   sets WebView2's memory target to low (`ICoreWebView2_19`,
   `put_MemoryUsageTargetLevel`, vtable slot 120 by WebView2.h of SDK
   1.0.2210.55) and `Show` back to normal, so the app in the tray gives
-  memory back. An older WebView2 runtime without the interface: nothing.
+  memory back; `WebView.SetMemoryLow` does the same for a minimized window. An older WebView2 runtime without the interface: nothing.
