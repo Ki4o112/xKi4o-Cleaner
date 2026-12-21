@@ -9,6 +9,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -264,6 +265,182 @@ func oneDriveExe() string {
 		}
 	}
 	return ""
+}
+
+// dxTweak: one of DirectX's user settings ("Key=1;" in one string that holds
+// others too). It saves and puts back its own key only, so turning one off
+// never touches the others.
+func dxTweak(t tweak, key string) *tweak {
+	const path, name, none = `Software\Microsoft\DirectX\UserGpuPreferences`, "DirectXUserGlobalSettings", "\x00"
+	get := func() string { s, _ := regStr(hkcu, path, name); return s }
+	own := func(all string) string {
+		if v := dxGet(all, key); v != "" {
+			return v
+		}
+		return none
+	}
+	put := func(v string) error {
+		s := get()
+		if v == none {
+			if s = dxDel(s, key); s == "" {
+				delRegValue(hkcu, path, name)
+				return nil
+			}
+			return setRegStr(hkcu, path, name, s)
+		}
+		return setRegStr(hkcu, path, name, dxSet(s, key, v))
+	}
+	t.owns = []string{"dx:" + key}
+	t.detect = func(*probe) string {
+		if dxGet(get(), key) == "1" {
+			return "on"
+		}
+		return "off"
+	}
+	t.snap = func() (map[string]string, error) { return map[string]string{key: own(get())}, nil }
+	t.restore = func(m map[string]string) error {
+		if all, old := m["dx"]; old { // saved before 4.29: the whole string
+			delete(m, "dx")
+			m[key] = own(all)
+		}
+		return put(m[key])
+	}
+	t.apply = func(*tctx) error { return put("1") }
+	t.revert = func(*tctx) error { return put(none) }
+	return &t
+}
+
+func liveFontSmoothing() {
+	v, ok := dw(hkcu, `Control Panel\Desktop`, "FontSmoothingType", 0, nil).read()
+	n, err := strconv.Atoi(v)
+	if !ok || err != nil {
+		n = 2
+	}
+	_, _, _ = procSystemParametersInfoW.Call(0x200B, 0, uintptr(n), 0x02) // SPI_SETFONTSMOOTHINGTYPE takes the value itself
+}
+
+const wallpapersKey = `Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers`
+
+// wallpaperBlocks: why the wallpaper is left alone. A slideshow, Spotlight or
+// a picture for each screen cannot be put back exactly (and the first two
+// change by themselves, which is as good for the panel).
+func wallpaperBlocks() string {
+	if v, _ := dw(hkcu, wallpapersKey, "BackgroundType", 0, nil).read(); v == "2" || v == "3" {
+		return "tw.na.slideshow"
+	}
+	if fileExists(filepath.Join(os.Getenv("APPDATA"), `Microsoft\Windows\Themes\Transcoded_001`)) {
+		return "tw.na.wallEach"
+	}
+	return ""
+}
+
+// liveWallpaper shows the wallpaper and the desktop's colour the registry
+// has now. The picture itself is copied first: Windows' own copy goes when
+// the wallpaper does, and the original file may be gone by then.
+func liveWallpaper() {
+	keep := filepath.Join(os.Getenv("LOCALAPPDATA"), "xKi4oCleaner", "wallpaper-before.jpg")
+	pic, _ := regStr(hkcu, `Control Panel\Desktop`, "WallPaper")
+	if pic == "" {
+		if b, err := os.ReadFile(filepath.Join(os.Getenv("APPDATA"), `Microsoft\Windows\Themes\TranscodedWallpaper`)); err == nil && len(b) > 0 {
+			_ = os.WriteFile(keep, b, 0o644)
+		}
+	} else if !fileExists(pic) && fileExists(keep) {
+		pic = keep
+	}
+	if p, err := windows.UTF16PtrFromString(pic); err == nil {
+		spi(0x0014, 0, unsafe.Pointer(p)) // SPI_SETDESKWALLPAPER
+	}
+	var c [3]uint32
+	s, _ := regStr(hkcu, `Control Panel\Colors`, "Background")
+	_, _ = fmt.Sscan(s, &c[0], &c[1], &c[2])
+	el, col := int32(1), c[0]&255|c[1]&255<<8|c[2]&255<<16 // COLOR_DESKTOP
+	_, _, _ = procSetSysColors.Call(1, uintptr(unsafe.Pointer(&el)), uintptr(unsafe.Pointer(&col)))
+}
+
+// ---------------------------------------------------------------- the taskbar, the screen's timeout
+
+var (
+	procSHAppBarMessage   = shell32.NewProc("SHAppBarMessage")
+	procSetSysColors      = user32.NewProc("SetSysColors")
+	procPowerGetScheme    = powrprof.NewProc("PowerGetActiveScheme")
+	procPowerSetScheme    = powrprof.NewProc("PowerSetActiveScheme")
+	procPowerReadACIndex  = powrprof.NewProc("PowerReadACValueIndex")
+	procPowerReadDCIndex  = powrprof.NewProc("PowerReadDCValueIndex")
+	procPowerWriteACIndex = powrprof.NewProc("PowerWriteACValueIndex")
+	procPowerWriteDCIndex = powrprof.NewProc("PowerWriteDCValueIndex")
+
+	guidVideo    = windows.GUID{Data1: 0x7516b95f, Data2: 0xf776, Data3: 0x4464, Data4: [8]byte{0x8c, 0x53, 0x06, 0x16, 0x7f, 0x40, 0xcc, 0x99}}
+	guidVideoOff = windows.GUID{Data1: 0x3c0bc021, Data2: 0xc8a8, Data3: 0x4e07, Data4: [8]byte{0xa9, 0x73, 0x6b, 0x14, 0xcb, 0xcb, 0x2b, 0x7e}}
+)
+
+const absAutoHide = 1
+
+type appBarData struct {
+	size uint32
+	hwnd uintptr
+	msg  uint32
+	edge uint32
+	rc   rect
+	lp   uintptr
+}
+
+func taskbarState() int {
+	d := appBarData{}
+	d.size = uint32(unsafe.Sizeof(d))
+	r, _, _ := procSHAppBarMessage.Call(4, uintptr(unsafe.Pointer(&d))) // ABM_GETSTATE
+	return int(r)
+}
+
+func setTaskbarState(v int) error {
+	cls, _ := windows.UTF16PtrFromString("Shell_TrayWnd")
+	h, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(cls)), 0)
+	if h == 0 {
+		return errors.New(T("tw.err.noTaskbar"))
+	}
+	d := appBarData{hwnd: h, lp: uintptr(v)}
+	d.size = uint32(unsafe.Sizeof(d))
+	_, _, _ = procSHAppBarMessage.Call(10, uintptr(unsafe.Pointer(&d))) // ABM_SETSTATE
+	for i := 0; i < 20 && taskbarState()&absAutoHide != v&absAutoHide; i++ {
+		time.Sleep(100 * time.Millisecond) // Explorer does it a moment later
+	}
+	return nil
+}
+
+func withScheme(f func(scheme uintptr) uintptr) error {
+	var g *windows.GUID
+	if r, _, _ := procPowerGetScheme.Call(0, uintptr(unsafe.Pointer(&g))); r != 0 {
+		return windows.Errno(r)
+	}
+	defer windows.LocalFree(windows.Handle(unsafe.Pointer(g))) //nolint:errcheck // nothing to do about it
+	if r := f(uintptr(unsafe.Pointer(g))); r != 0 {
+		return windows.Errno(r)
+	}
+	return nil
+}
+
+// screenOff: seconds until the screen turns off (plugged in, on battery); 0 = never.
+func screenOff() (ac, dc uint32, err error) {
+	err = withScheme(func(s uintptr) uintptr {
+		r, _, _ := procPowerReadACIndex.Call(0, s, uintptr(unsafe.Pointer(&guidVideo)), uintptr(unsafe.Pointer(&guidVideoOff)), uintptr(unsafe.Pointer(&ac)))
+		if r == 0 {
+			r, _, _ = procPowerReadDCIndex.Call(0, s, uintptr(unsafe.Pointer(&guidVideo)), uintptr(unsafe.Pointer(&guidVideoOff)), uintptr(unsafe.Pointer(&dc)))
+		}
+		return r
+	})
+	return
+}
+
+func setScreenOff(ac, dc uint32) error {
+	return withScheme(func(s uintptr) uintptr {
+		r, _, _ := procPowerWriteACIndex.Call(0, s, uintptr(unsafe.Pointer(&guidVideo)), uintptr(unsafe.Pointer(&guidVideoOff)), uintptr(ac))
+		if r == 0 {
+			r, _, _ = procPowerWriteDCIndex.Call(0, s, uintptr(unsafe.Pointer(&guidVideo)), uintptr(unsafe.Pointer(&guidVideoOff)), uintptr(dc))
+		}
+		if r == 0 {
+			r, _, _ = procPowerSetScheme.Call(0, s) // the plan is read again
+		}
+		return r
+	})
 }
 
 func liveMouse() {
@@ -557,51 +734,9 @@ func buildTweaks() {
 				return ""
 			},
 			reg: []rv{dw(hklm, `SYSTEM\CurrentControlSet\Control\GraphicsDrivers`, "HwSchMode", 2, uint32(1))}},
-		{id: "windowed-opt", group: "gaming",
-			avail: func(p *probe) string {
-				if !p.win11() {
-					return T("tw.na.win11")
-				}
-				return ""
-			},
-			detect: func(*probe) string {
-				s, _ := regStr(hkcu, `Software\Microsoft\DirectX\UserGpuPreferences`, "DirectXUserGlobalSettings")
-				if dxGet(s, "SwapEffectUpgradeEnable") == "1" {
-					return "on"
-				}
-				return "off"
-			},
-			owns: []string{"dx:SwapEffectUpgradeEnable"},
-			// The whole DirectX settings value (it holds other settings too)
-			// is saved and put back as it was.
-			snap: func() (map[string]string, error) {
-				s, ok := regStr(hkcu, `Software\Microsoft\DirectX\UserGpuPreferences`, "DirectXUserGlobalSettings")
-				if !ok {
-					return map[string]string{"dx": "\x00"}, nil
-				}
-				return map[string]string{"dx": s}, nil
-			},
-			restore: func(m map[string]string) error {
-				const p = `Software\Microsoft\DirectX\UserGpuPreferences`
-				if m["dx"] == "\x00" {
-					delRegValue(hkcu, p, "DirectXUserGlobalSettings")
-					return nil
-				}
-				return setRegStr(hkcu, p, "DirectXUserGlobalSettings", m["dx"])
-			},
-			apply: func(c *tctx) error {
-				s, _ := regStr(hkcu, `Software\Microsoft\DirectX\UserGpuPreferences`, "DirectXUserGlobalSettings")
-				return setRegStr(hkcu, `Software\Microsoft\DirectX\UserGpuPreferences`, "DirectXUserGlobalSettings", dxSet(s, "SwapEffectUpgradeEnable", "1"))
-			},
-			revert: func(c *tctx) error {
-				const p = `Software\Microsoft\DirectX\UserGpuPreferences`
-				s, _ := regStr(hkcu, p, "DirectXUserGlobalSettings")
-				if s = dxDel(s, "SwapEffectUpgradeEnable"); s == "" {
-					delRegValue(hkcu, p, "DirectXUserGlobalSettings")
-					return nil
-				}
-				return setRegStr(hkcu, p, "DirectXUserGlobalSettings", s)
-			}},
+		dxTweak(tweak{id: "windowed-opt", group: "gaming", avail: needWin11}, "SwapEffectUpgradeEnable"),
+		dxTweak(tweak{id: "auto-hdr", group: "gaming", since: "4.29.0", avail: needWin11}, "AutoHDREnable"),
+		dxTweak(tweak{id: "vrr-windowed", group: "gaming", since: "4.29.0"}, "VRROptimizeEnable"),
 		{id: "games-priority", group: "gaming", sys: true, reboot: true,
 			reg: []rv{
 				dw(hklm, `SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games`, "Priority", 6, uint32(2)),
@@ -813,6 +948,78 @@ func buildTweaks() {
 				dw(hkcu, `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`, "AppsUseLightTheme", 0, uint32(1)),
 				dw(hkcu, `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`, "SystemUsesLightTheme", 0, uint32(1)),
 			}},
+		{id: "taskbar-autohide", group: "look", since: "4.29.0", owns: []string{"shell:taskbar"},
+			detect: func(*probe) string {
+				if taskbarState()&absAutoHide != 0 {
+					return "on"
+				}
+				return "off"
+			},
+			snap: func() (map[string]string, error) {
+				return map[string]string{"state": strconv.Itoa(taskbarState())}, nil
+			},
+			restore: func(m map[string]string) error { v, _ := strconv.Atoi(m["state"]); return setTaskbarState(v) },
+			apply:   func(*tctx) error { return setTaskbarState(taskbarState() | absAutoHide) },
+			revert:  func(*tctx) error { return setTaskbarState(taskbarState() &^ absAutoHide) }},
+		{id: "desktop-icons-off", group: "look", since: "4.29.0", explorer: true,
+			reg: []rv{dw(hkcu, advKey, "HideIcons", 1, uint32(0))}},
+		{id: "font-grayscale", group: "look", since: "4.29.0", live: liveFontSmoothing,
+			reg: []rv{dw(hkcu, `Control Panel\Desktop`, "FontSmoothingType", 1, uint32(2))}},
+		{id: "wallpaper-black", group: "look", since: "4.29.0", live: liveWallpaper,
+			avail: func(*probe) string {
+				if getBackup("wallpaper-black") != nil {
+					return ""
+				}
+				return T(wallpaperBlocks())
+			},
+			detect: func(*probe) string { // the colour behind a picture is black by default: only both together count
+				pic, _ := regStr(hkcu, `Control Panel\Desktop`, "WallPaper")
+				if col, _ := regStr(hkcu, `Control Panel\Colors`, "Background"); pic == "" && (col == "" || col == "0 0 0") {
+					return "on"
+				}
+				return "off"
+			},
+			reg: []rv{
+				sz(hkcu, `Control Panel\Desktop`, "WallPaper", "", nil),
+				sz(hkcu, `Control Panel\Colors`, "Background", "0 0 0", nil),
+				dw(hkcu, wallpapersKey, "BackgroundType", 1, uint32(0)),
+			}},
+		{id: "screen-off-5", group: "system", since: "4.29.0", owns: []string{"power:screen-off"},
+			detect: func(*probe) string {
+				ac, dc, err := screenOff()
+				if err == nil && ac > 0 && ac <= 300 && dc > 0 && dc <= 300 {
+					return "on"
+				}
+				return "off"
+			},
+			snap: func() (map[string]string, error) {
+				ac, dc, err := screenOff()
+				return map[string]string{"ac": strconv.Itoa(int(ac)), "dc": strconv.Itoa(int(dc))}, err
+			},
+			restore: func(m map[string]string) error {
+				ac, err1 := strconv.ParseUint(m["ac"], 10, 32)
+				dc, err2 := strconv.ParseUint(m["dc"], 10, 32)
+				if err := errors.Join(err1, err2); err != nil {
+					return err
+				}
+				return setScreenOff(uint32(ac), uint32(dc))
+			},
+			apply: func(*tctx) error {
+				ac, dc, err := screenOff()
+				if err != nil {
+					return err
+				}
+				short := func(v, want uint32) uint32 { // a shorter time that is already set stays
+					if v > 0 && v < want {
+						return v
+					}
+					return want
+				}
+				return setScreenOff(short(ac, 300), short(dc, 180))
+			},
+			revert: func(*tctx) error { return setScreenOff(600, 300) }},
+		{id: "hdr-video", group: "system", since: "4.29.0",
+			reg: []rv{dw(hkcu, `Software\Microsoft\Windows\CurrentVersion\VideoSettings`, "EnableHDRForPlayback", 1, nil)}},
 		{id: "classic-menu", group: "look", explorer: true,
 			avail: needWin11,
 			reg: []rv{{root: hkcu, path: ctxMenu + `\InprocServer32`, name: "", kind: registry.SZ, on: "", off: nil,

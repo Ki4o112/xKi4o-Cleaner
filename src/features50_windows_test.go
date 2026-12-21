@@ -130,8 +130,6 @@ func TestBgTame(t *testing.T) {
 	}
 }
 
-var procGetWindowLongPtrW = user32.NewProc("GetWindowLongPtrW")
-
 // The card over the game: a click-through window that shows and goes away
 // by itself.
 func TestGameNotifyCard(t *testing.T) {

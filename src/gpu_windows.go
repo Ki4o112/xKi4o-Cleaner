@@ -413,7 +413,12 @@ type dcTargetName struct {
 	path      [128]uint16
 }
 
-type dcName struct{ friendly, conn string }
+type dcName struct {
+	friendly, conn string
+	path           string // the monitor's device path (where its EDID is)
+	adapter        windows.LUID
+	id             uint32
+}
 
 // displayConfigNames: each screen's real name ("LG ULTRAGEAR") and how it is
 // connected, by its GDI name (\\.\DISPLAY1).
@@ -439,9 +444,10 @@ func displayConfigNames() map[string]dcName {
 			continue
 		}
 		tgt := dcTargetName{hdr: dcHeader{typ: 2, size: uint32(unsafe.Sizeof(dcTargetName{})), adapter: p.tgtAdapter, id: p.tgtID}}
-		n := dcName{conn: connName(p.tech)}
+		n := dcName{conn: connName(p.tech), adapter: p.tgtAdapter, id: p.tgtID}
 		if r, _, _ := procDisplayConfigGetInfo.Call(uintptr(unsafe.Pointer(&tgt))); r == 0 {
 			n.friendly = strings.TrimSpace(windows.UTF16ToString(tgt.friendly[:]))
+			n.path = windows.UTF16ToString(tgt.path[:])
 		}
 		out[strings.ToUpper(windows.UTF16ToString(src.gdi[:]))] = n
 	}

@@ -53,6 +53,8 @@ var presetNever = map[string]bool{
 	"ps7-default": true, "clipboard-history": true, "taskbar-labels": true, "printer-manual": true,
 	"mpo-off": true, "sysmain-off": true, "wu-drivers-off": true, "snap-assist-off": true,
 	"alttab-no-tabs": true, "this-pc-desktop": true, "ntfs-8dot3-off": true,
+	"taskbar-autohide": true, "desktop-icons-off": true, "font-grayscale": true, "wallpaper-black": true, "screen-off-5": true,
+	"auto-hdr": true, "vrr-windowed": true, "hdr-video": true, // for the screen: the OLED page picks these
 }
 
 // union keeps the order of first appearance and drops repeats.

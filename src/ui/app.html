@@ -2912,6 +2912,68 @@ body.nav-mini .pp-btn .pp-l, body.nav-mini .pp-btn .pp-ch { display: none; }
 /* the narrow menu: group titles are thin lines again (4.25's title size made them cut words: "ПО…", "СИ…") */
 body.nav-mini .nav-g:not([hidden]) { font-size: 0 !important; padding: 0 !important; height: 1px; margin: 7px 12px; background: var(--line-soft); }
 @media (max-width: 1080px) { .nav-g:not([hidden]) { font-size: 0 !important; padding: 0 !important; height: 1px; margin: 7px 12px; background: var(--line-soft); } }
+/* ================= 4.29: the OLED page and its full-screen panel test */
+#olPick { margin-bottom: 12px; }
+.ol-hero .hi { background: radial-gradient(circle at 30% 25%, #ff5d6c 0 16%, transparent 17%), radial-gradient(circle at 70% 25%, #41e29b 0 16%, transparent 17%), radial-gradient(circle at 50% 70%, #4b8bff 0 18%, transparent 19%), #000; border: 1px solid var(--line); box-shadow: none; }
+.ol-hero .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ol-hero .chip.ok { background: var(--mint-soft); color: var(--mint); }
+.ol-hero .chip.warn { background: var(--amber-soft); color: var(--amber-t); }
+.ol-ask { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; color: var(--muted); font-size: 12.5px; }
+.ol-card { background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-l); padding: 18px 20px; margin-top: 14px; }
+.ol-card > .dh-head .btn { margin-left: auto; }
+.ol-res { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 12px; }
+.ol-map { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; border: 1px solid var(--line); overflow: hidden; }
+.ol-map i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(255, 107, 122, .28); }
+.ol-map i.shadow { background: var(--amber); box-shadow: 0 0 0 7px rgba(255, 181, 71, .22); }
+.ol-map i.old { background: var(--faint); box-shadow: none; }
+.ol-map span { position: absolute; inset: 0; display: grid; place-items: center; color: #6fdcb4; font-size: 12.5px; font-weight: 700; }
+.ol-verdict { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.ol-verdict.ok { color: var(--mint); } .ol-verdict.warn { color: var(--amber); } .ol-verdict.bad { color: var(--red); }
+.ol-find { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.ol-find .hm-dot { margin-top: 6px; }
+.ol-find b { display: block; font-size: 13.5px; } .ol-find span.d { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.ol-uses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0 14px; }
+.ol-use { display: grid; gap: 4px; align-content: start; justify-items: start; padding: 14px; text-align: left; border-radius: var(--r-m); border: 1px solid var(--line-soft); background: var(--card-2); color: var(--text); font: inherit; cursor: pointer; transition: border-color .2s, background .2s, transform .2s var(--ease); }
+.ol-use:hover { transform: translateY(-2px); }
+.ol-use svg { width: 20px; height: 20px; color: var(--blue-2); }
+.ol-use b { font-size: 13.5px; } .ol-use span { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.ol-use[aria-pressed="true"] { border-color: var(--blue); background: rgba(var(--blue-rgb), .12); }
+.ol-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 13px 4px; border-top: 1px solid var(--line-soft); cursor: pointer; }
+.ol-row.na, .ol-row.set { cursor: default; }
+.ol-row b { font-size: 13.5px; font-weight: 650; } .ol-row .d { color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.45; }
+.ol-row.na b, .ol-row.na .d { color: var(--faint); }
+.ol-row .r { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 650; color: var(--muted); white-space: nowrap; }
+.ol-row .r .ok { color: var(--mint); } .ol-row .r .bad { color: var(--red-t); } .ol-row .r svg { width: 15px; height: 15px; }
+.ol-row .err { color: var(--red-t); font-size: 12px; margin-top: 3px; }
+.ol-row .opt { margin-left: 8px; font-size: 10.5px; font-weight: 700; color: var(--faint); }
+.ol-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.ol-acts .m { color: var(--muted); font-size: 12.5px; }
+.ol-undo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 14px; border-radius: var(--r-m); background: var(--well); font-size: 12.5px; color: var(--muted); }
+.ol-undo .btn { margin-left: auto; }
+@media (max-width: 860px) { .ol-uses { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ol-res { grid-template-columns: 1fr; } .ol-map { max-width: 300px; } .ol-row { gap: 10px; } }
+
+/* the test itself: nothing of the app's look may tint the pattern */
+#ot { position: fixed; inset: 0; z-index: 9999; background: #000; overflow: hidden; cursor: crosshair; font: 500 15px/1.5 var(--font); color: #fff; }
+#ot.quiet { cursor: none; }
+#ot .pat { position: absolute; inset: 0; }
+#ot .mk { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: none; mix-blend-mode: difference; cursor: pointer; }
+#ot .mk.line { width: 60px; margin-left: -30px; border-radius: 6px; } #ot .mk.shadow { width: 74px; height: 74px; margin: -37px 0 0 -37px; border-style: dashed; } #ot .mk.tint { width: 110px; height: 110px; margin: -55px 0 0 -55px; border-style: dotted; }
+#otBar { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); width: min(760px, calc(100vw - 32px)); padding: 18px 20px; border-radius: 18px; background: #101012; border: 1px solid #333338; color: #ececf1; cursor: default; transition: opacity .25s; }
+#ot.top #otBar { bottom: auto; top: 40px; } #ot.top .near { inset: 270px 0 0; }
+#ot.quiet #otBar { opacity: 0; pointer-events: none; }
+#otBar h2 { margin: 0; font-size: 18px; font-weight: 800; } #otBar p { margin: 6px 0 0; color: #b9b9c3; font-size: 13.5px; }
+#otBar .n { float: right; color: #8d8d99; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+#otBar .ot-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+#otBar button { height: 38px; padding: 0 15px; border-radius: 11px; border: 1px solid #3a3a42; background: #24242a; color: #ececf1; font-weight: 600; font-size: 13px; cursor: pointer; }
+#otBar button:hover { background: #2f2f37; } #otBar button[aria-pressed="true"] { background: #ececf1; color: #111; }
+#otBar button.go { background: #46be9a; border-color: #46be9a; color: #06251b; margin-left: auto; }
+#otBar .ot-keys { margin-top: 12px; color: #7d7d88; font-size: 12px; }
+#ot .near { position: absolute; inset: 0 0 270px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); gap: 4vmin; padding: 6vmin; }
+#ot .near i { display: grid; place-items: center; font-style: normal; }
+#ot .txt { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
+#ot .txt div { padding: 7vmin; font: 400 16px/1.7 "Segoe UI", system-ui, sans-serif; } #ot .txt div:last-child { background: #fff; color: #000; }
+#ot .txt small { display: block; font-size: 12px; margin-top: 1.2em; }
+#ot .mv { position: absolute; top: 0; bottom: 0; width: 6px; background: #fff; will-change: transform; }
 </style>
 </head>
 <body class="booting">
@@ -2990,6 +3052,7 @@ body.nav-mini .nav-g:not([hidden]) { font-size: 0 !important; padding: 0 !import
       <div class="nav-g" data-g="pc" role="button" tabindex="0"><span data-i="nav.g.pc"></span></div>
       <button data-page="sysinfo"><span class="ico" data-icon="board"></span><span class="label" data-i="nav.sysinfo"></span></button>
       <button data-page="gpu"><span class="ico" data-icon="gpu"></span><span class="label" data-i="nav.gpu"></span><span class="badge" id="gpBadge" hidden></span></button>
+      <button data-page="oled"><span class="ico" data-icon="oled"></span><span class="label" data-i="nav.oled"></span></button>
       <button data-page="wupd" data-easy><span class="ico" data-icon="wupd"></span><span class="label" data-i="nav.wupd"></span><span class="badge" id="wuBadge" hidden></span></button>
       <button data-page="bench"><span class="ico" data-icon="bench"></span><span class="label" data-i="nav.bench"></span></button>
       <button data-page="optimize"><span class="ico" data-icon="optimize"></span><span class="label" data-i="nav.optimize"></span></button>
@@ -3525,6 +3588,16 @@ body.nav-mini .nav-g:not([hidden]) { font-size: 0 !important; padding: 0 !import
         <div class="head-r"><button class="btn icon-btn" id="gpRefresh" data-i-title="gp.refresh"><span data-icon="refresh"></span></button></div>
       </div>
       <div class="scroll pad" id="gpBody"></div>
+    </section>
+
+    <!-- =============== OLED =============== -->
+    <section class="page" id="page-oled">
+      <div class="head">
+        <div class="head-ico" data-icon="oled"></div>
+        <div><h1 data-i="ol.title"></h1><div class="sub" data-i="ol.sub"></div></div>
+        <div class="head-r"><button class="btn icon-btn" id="olRefresh" data-i-title="ol.refresh"><span data-icon="refresh"></span></button></div>
+      </div>
+      <div class="scroll pad" id="olBody"></div>
     </section>
 
     <!-- =============== WINDOWS UPDATE =============== -->
@@ -4817,6 +4890,204 @@ bg: {
   "set.themeD": "Carbon — тъмна; Светла; Авто — като Windows (светла или тъмна, сменя се с него); Графит и Океан са от предишните версии", "set.th.noir": "Графит", "set.th.ocean": "Океан",
   "hm.doAllS": "Направи всичко ({0})",
   "hc.stick1": "1 модул", "hc.sticks": "{0} модула",
+  // 4.29: the OLED page
+  "nav.oled": "OLED",
+  "ol.title": "OLED монитор",
+  "ol.sub": "Тест на панела и най-добрите настройки за това, което правиш",
+  "ol.refresh": "Прочети отново",
+  "ol.err": "Екраните не можаха да се прочетат",
+  "ol.on": "вкл.",
+  "ol.off": "изкл.",
+  "ol.is.yes": "OLED",
+  "ol.is.likely": "Вероятно OLED",
+  "ol.is.no": "Не е OLED",
+  "ol.is.x": "Типът на панела не е посочен",
+  "ol.askOled": "Мониторът не казва ясно какъв е панелът му.",
+  "ol.notOled": "Тестът и настройките работят и тук, но съветите срещу изгаряне са за OLED.",
+  "ol.isYes": "OLED е",
+  "ol.isNot": "Не е OLED",
+  "ol.noHDR": "без HDR",
+  "ol.bits": "{0} бита",
+  "ol.nits": "до {0} нита",
+  "ol.year": "от {0} г.",
+  "ol.res": "Работи на {0} × {1}, а може {2} × {3} — картината не е на родната си резолюция.",
+  "ol.resBtn": "Настройки на екрана",
+  "ol.best": "Най-добрите настройки",
+  "ol.bestD": "Избери за какво ползваш монитора. Нищо не се променя, докато не натиснеш бутон, и всичко може да се върне.",
+  "ol.u.daily": "Всеки ден",
+  "ol.u.dailyD": "По малко от всичко",
+  "ol.u.games": "Игри",
+  "ol.u.gamesD": "Най-красива картина, HDR",
+  "ol.u.esports": "Състезателни игри",
+  "ol.u.esportsD": "Най-бърз отговор, ясна картина",
+  "ol.u.movies": "Филми и сериали",
+  "ol.u.moviesD": "HDR и плавни 24 кадъра",
+  "ol.u.streams": "Стриймове и видео",
+  "ol.u.streamsD": "Twitch, YouTube, 60 кадъра",
+  "ol.u.work": "Работа и текст",
+  "ol.u.workD": "Часове с неподвижен екран",
+  "ol.u.care": "Пазене на панела",
+  "ol.u.careD": "Най-малко износване",
+  "ol.i.hz": "Честота на опресняване",
+  "ol.i.hdr": "HDR",
+  "ol.i.bright": "Яркост на монитора",
+  "ol.w.hz.1": "Най-високата, която мониторът може при тази резолюция. Иска потвърждение до 15 секунди, иначе се връща сама.",
+  "ol.w.hz.24": "Дели се точно на 24, колкото кадри има филмът — движението е равно, без подскачане. Иска потвърждение до 15 секунди.",
+  "ol.w.hz.60": "Дели се точно на 60, колкото кадри имат стриймовете. Иска потвърждение до 15 секунди.",
+  "ol.w.hdrOn": "Тук OLED е най-силен: истинско черно до ярки светлини. Екранът примигва за секунда при смяната.",
+  "ol.w.hdrOff": "Повечето съдържание не е HDR; изключен, цветовете му са точни, а панелът свети по-малко.",
+  "ol.w.bright": "Начална точка за нормално осветена стая — нагласи я по вкус. По-ниската яркост износва OLED по-бавно.",
+  "ol.na.hdr": "Този екран, кабелът или драйверът му не предлага HDR на Windows.",
+  "ol.na.bright": "Мониторът не дава яркостта си на програмите. Включи DDC/CI в менюто му или я сложи оттам на около {0}%.",
+  "ol.w.taskbar-autohide": "Лентата е най-честата причина за изгаряне: стои на едно място през целия ден. Показва се, щом посочиш ръба.",
+  "ol.w.screen-off-5": "Без статична картина, когато те няма, и мониторът има време за своето опресняване на пикселите.",
+  "ol.w.dark-mode": "Черният пиксел на OLED е изключен: по-малко износване и по-малко светлина в очите.",
+  "ol.w.windowed-opt": "Игрите в прозорец получават по-ниско закъснение и могат да ползват HDR и променлива честота.",
+  "ol.w.vrr-windowed": "Честотата следва кадрите и на игри, които не го поддържат сами. Ако тъмни сцени трептят, изключи я — това е особеност на OLED.",
+  "ol.w.auto-hdr": "По-стари игри без HDR получават по-широка яркост. Действа само при включен HDR.",
+  "ol.w.game-mode": "Windows дава на играта предимство пред фоновата работа.",
+  "ol.w.hags": "Видеокартата сама подрежда работата си — малко по-ниско закъснение, нужно и за Frame Generation. Иска рестарт.",
+  "ol.w.hdr-video": "HDR видео в браузъра и приложенията се показва като HDR.",
+  "ol.w.font-grayscale": "Подпикселите на OLED са подредени различно от LCD, затова ClearType оставя цветни ръбове по буквите. Това ги маха.",
+  "ol.w.wallpaper-black": "Празният работен плот не износва нищо. Картинката ти се пази и се връща.",
+  "ol.w.desktop-icons-off": "Иконите стоят на едно място с години. Остават в папката Desktop.",
+  "ol.opt": "по желание",
+  "ol.set": "Вече е така",
+  "ol.all": "Приложи всички",
+  "ol.some": "Приложи избраните ({0})",
+  "ol.can": "{0} за промяна; „всички“ включва и тези по желание",
+  "ol.allSet": "Всичко, което може, вече е така.",
+  "ol.busy": "Прилага се… Първата системна промяна може да направи точка за възстановяване (1–2 минути).",
+  "ol.twBusy": "Друга настройка се прилага в момента — опитай пак",
+  "ol.done": "Приложени настройки: {0}",
+  "ol.doneBad": "Приложени: {0}, неуспешни: {1} — причината е до всяка",
+  "ol.explorer": "Рестартирай Explorer",
+  "ol.undoD": "Променени от тази страница: {0}",
+  "ol.undo": "Върни както беше",
+  "ol.undone": "Всичко е върнато както беше",
+  "ol.undoBad": "Не се върнаха: {0} — опитай пак",
+  "ol.menu": "В менюто на самия монитор",
+  "ol.menuD": "Тези ги няма в Windows — слагат се с бутоните на монитора. Отметни готовите. Имената са различни при всяка марка.",
+  "ol.m.shift": "Изместване на пикселите — включено",
+  "ol.m.shiftD": "Pixel Shift, Screen Move, Orbit: картината се мести с няколко пиксела, за да няма остри ръбове на едно място.",
+  "ol.m.refresh": "Опресняване на пикселите — автоматично",
+  "ol.m.refreshD": "Pixel Refresh, Pixel Cleaning, OLED Care: остави го да тръгва само. Дългото ръчно почистване пускай рядко — то леко износва панела.",
+  "ol.m.power": "Не го изключвай от контакта",
+  "ol.m.powerD": "Опресняването става, докато мониторът е в готовност. Разклонител с копче, който се гаси всяка вечер, го спира.",
+  "ol.m.dim": "Затъмняване на лога и статични части — включено",
+  "ol.m.dimD": "Logo Dimming, Taskbar Dimming, Boundary Detection: затъмнява само това, което не мърда.",
+  "ol.m.uniform": "Равномерна яркост — включена",
+  "ol.m.uniformD": "Uniform Brightness: яркостта не скача, когато отвориш голям бял прозорец.",
+  "ol.m.hdrmode": "Режим на HDR",
+  "ol.m.hdrmode.game": "В светла стая: Peak 1000 (или High). В тъмна: True Black 400 — по-точен и по-равен.",
+  "ol.m.hdrmode.film": "За филми в тъмна стая: True Black 400 или Cinema HDR — най-точно черно и тонове.",
+  "ol.m.temp": "Цветова температура 6500K или sRGB",
+  "ol.m.tempD": "Най-точните цветове за видео и работа. Фабричните режими често са по-студени и пресилени.",
+  "ol.m.sharp": "Рязкост — неутрална",
+  "ol.m.sharpD": "Обикновено 50 (или 0 при някои марки). Повече рисува ореоли около буквите.",
+  "ol.m.range": "Пълен обхват на RGB",
+  "ol.m.rangeD": "RGB Range: Full и в монитора, и в програмата на видеокартата. Различни стойности дават сиво вместо черно.",
+  "ol.m.async": "Adaptive Sync — включен",
+  "ol.m.asyncD": "G-SYNC / FreeSync: включи го и в програмата на видеокартата. Режимите за „Overdrive“ не са нужни при OLED.",
+  "ot.title": "Тест на панела",
+  "ot.sub": "11 картини на цял екран, около 2 минути. Програмата не може да види какво свети панелът — ти отбелязваш, а тя казва какво е. Избърши екрана и изгаси лампата.",
+  "ot.start": "Започни теста",
+  "ot.again": "Нов тест",
+  "ot.noFull": "Прозорецът не можа да покрие екрана — опитай пак",
+  "ot.black": "Черно",
+  "ot.blackD": "Всичко трябва да е напълно тъмно. Търси светещи точки.",
+  "ot.white": "Бяло",
+  "ot.whiteD": "Търси тъмни точки, петна с друг оттенък и сенки от лентата или икони.",
+  "ot.red": "Червено",
+  "ot.redD": "Търси черни точки и сенки. Изгарянето често се вижда само на един цвят.",
+  "ot.green": "Зелено",
+  "ot.greenD": "Търси черни точки и сенки от лога, ленти и икони.",
+  "ot.blue": "Синьо",
+  "ot.blueD": "Синьото остарява най-бързо. Търси по-тъмни места там, където нещо стои постоянно.",
+  "ot.gray": "Сиво",
+  "ot.grayD": "Най-добрата картина за изгаряне: гледай за очертания на прозорци, лента или интерфейс на игра.",
+  "ot.dark": "Почти черно",
+  "ot.darkD": "Леки вертикални ивици и неравности тук са нормални за OLED. Отбележи само това, което е ясно видимо.",
+  "ot.grad": "Преливане",
+  "ot.gradD": "Преходът трябва да е плавен. Много фини стъпки са нормални; широки ивици или оцветено сиво не са.",
+  "ot.near": "Най-тъмното, което виждаш",
+  "ot.nearD": "Квадратите стават по-светли от 1 до 10. Избери първия, който различаваш от фона.",
+  "ot.text": "Текст",
+  "ot.textD": "Гледай буквите отблизо: има ли зелени, червени или лилави ръбове?",
+  "ot.sample": "Малка лисица прескочи тихо оградата — 0123456789. Illill rn m WMwm @#&%",
+  "ot.motion": "Движение",
+  "ot.motionD": "Проследи лентите с поглед. Трябва да се движат равно, с ясни ръбове.",
+  "ot.fps": "Екранът рисува {0} кадъра в секунда (зададени са {1} Hz).",
+  "ot.k.dot": "Точка",
+  "ot.k.line": "Линия",
+  "ot.k.shadow": "Сянка",
+  "ot.k.tint": "Петно с друг цвят",
+  "ot.a.ok": "Наред е",
+  "ot.a.bands": "Има широки ивици",
+  "ot.a.fringe": "Има цветни ръбове",
+  "ot.a.stutter": "Накъсва",
+  "ot.back": "Назад",
+  "ot.stop": "Спри",
+  "ot.clean": "Чисто е — напред",
+  "ot.next": "Напред",
+  "ot.finish": "Виж резултата",
+  "ot.unmark": "Махни отметката",
+  "ot.keysMark": "Щракни върху проблема, за да го отбележиш, и пак върху отметката, за да я махнеш. Интервал — напред · ← назад · ↑ ↓ мести панела · H го скрива · Esc спира",
+  "ot.keys": "Интервал — напред · ← назад · ↑ ↓ мести панела · H го скрива · Esc спира",
+  "ot.saved": "Резултатът е записан",
+  "ot.map": "Отбелязани места по екрана: {0}",
+  "ot.noSpots": "Нищо отбелязано",
+  "ot.v.ok": "Панелът изглежда здрав",
+  "ot.v.warn": "Има нещо за следене",
+  "ot.v.bad": "Има повреда на панела",
+  "ot.when": "Тест от {0}",
+  "ot.fresh": "нови места след {1}: {0}",
+  "ot.same": "нищо ново след {0}",
+  "ot.f.line": "Линия през екрана",
+  "ot.f.lineD": "Смени кабела и пробвай друг порт. Ако линията остане, повредата е в панела — това е за гаранция.",
+  "ot.f.dead": "Мъртъв пиксел",
+  "ot.f.deadD": "Черен е на всички цветове, значи не свети изобщо. Не се оправя със софтуер. Провери правилата за мъртви пиксели в гаранцията.",
+  "ot.f.sub": "Мъртъв подпиксел",
+  "ot.f.subD": "Липсва само на някои цветове: една от цветните части на пиксела не свети. Обикновено не пречи при работа.",
+  "ot.f.stuck": "Светещ пиксел",
+  "ot.f.stuckD": "Свети и на черно. Пусни опресняването на пикселите от менюто на монитора и повтори теста; понякога минава.",
+  "ot.f.ghost": "Сянка — може да е временна",
+  "ot.f.ghostD": "Пусни опресняването на пикселите, остави монитора в готовност за една нощ и повтори теста. Ако сянката е още там, ще я отбележа като изгаряне.",
+  "ot.f.burn": "Изгаряне (burn-in)",
+  "ot.f.burnD": "Сянката стои и след предишния тест, значи е трайна. Много OLED монитори имат гаранция за изгаряне 2–3 години — провери твоята. Избери „Пазене на панела“ по-долу.",
+  "ot.f.tint": "Петно с друг оттенък",
+  "ot.f.tintD": "Лек розов или зелен оттенък е нормален, особено отстрани. Силният и ясно видим е повод за замяна.",
+  "ot.f.tintDark": "Неравно почти черно",
+  "ot.f.tintDarkD": "Нормално за OLED и невидимо при обикновена картина.",
+  "ot.f.dirt": "Точка само на бяло или сиво",
+  "ot.f.dirtD": "Най-вероятно е прашинка: на чистите цветове всичко свети. Избърши екрана и повтори.",
+  "ot.f.crush": "Тъмните детайли се губят",
+  "ot.f.crushD": "Вдигни леко Black Stabilizer / Shadow Boost в менюто на монитора и провери дали обхватът на RGB е Full навсякъде.",
+  "ot.f.bands": "Ивици в преливанията",
+  "ot.f.bandsD": "Сложи 10-битов цвят в програмата на видеокартата, ако го предлага, и изключи режимите, които „подобряват“ цвета.",
+  "ot.f.fringe": "Цветни ръбове по буквите",
+  "ot.f.fringeD": "Нормално за подпикселите на OLED. „Сиво изглаждане на шрифта“ в „Работа и текст“ го намалява.",
+  "ot.f.stutter": "Движението накъсва",
+  "ot.f.stutterD": "Затвори програмите, които товарят видеокартата, и повтори. Ако остане, провери драйвера на страницата „Видеокарта“.",
+  "ot.f.slow": "Екранът рисува по-малко кадри от зададените",
+  "ot.f.slowD": "Може да е натоварена видеокарта, пестене на батерия или по-бавен втори екран. Затвори другите програми и повтори.",
+  "pal.a.oled": "Тествай монитора (OLED)",
+  "tw.auto-hdr.n": "Auto HDR за игри",
+  "tw.auto-hdr.d": "Windows разширява яркостта на игри без HDR. Действа само при включен HDR.",
+  "tw.vrr-windowed.n": "Променлива честота и за други игри",
+  "tw.vrr-windowed.d": "За игри с DirectX 11, които не поддържат сами G-SYNC / FreeSync / Adaptive Sync. Нужен е монитор с такава функция.",
+  "tw.taskbar-autohide.n": "Скривай лентата сама",
+  "tw.taskbar-autohide.d": "Показва се, когато посочиш ръба на екрана. Пази OLED от изгаряне.",
+  "tw.desktop-icons-off.n": "Скрий иконите на работния плот",
+  "tw.desktop-icons-off.d": "Файловете остават в папката Desktop. Същото като „Показване на икони на работния плот“ с десен бутон.",
+  "tw.font-grayscale.n": "Сиво изглаждане на шрифта",
+  "tw.font-grayscale.d": "Вместо ClearType, който е правен за LCD. Маха цветните ръбове по буквите при OLED; на LCD текстът става малко по-мек.",
+  "tw.wallpaper-black.n": "Черен работен плот",
+  "tw.wallpaper-black.d": "Вместо картинка. При връщане старата ти картинка се показва отново.",
+  "tw.screen-off-5.n": "Изключвай екрана след 5 минути",
+  "tw.screen-off-5.d": "3 минути на батерия. По-кратко зададено време остава. Видео и повечето игри го спират, докато вървят.",
+  "tw.hdr-video.n": "HDR за видео в приложения",
+  "tw.hdr-video.d": "„Възпроизвеждане на поточно HDR видео“ от настройките на Windows. Нужен е HDR екран.",
   "nav.gpu": "Видеокарта", "gp.title": "Видеокарта", "gp.sub": "Сензори, проверки и драйвери — връщане на по-стара версия или премахване като DDU", "gp.refresh": "Прочети отново",
   "gp.loading": "Четат се видеокартата, драйверите и екраните…", "gp.none": "Не е намерена видеокарта.", "gp.driverV": "Драйвер {0}",
   "gp.heroBasic": "Без драйвер на производителя — работи с основния на Windows", "gp.st.ok": "Работи нормално", "gp.st.basic": "Основен драйвер на Windows",
@@ -6141,6 +6412,204 @@ en: {
   "set.th.ocean": "Ocean",
   "hm.doAllS": "Do it all ({0})",
   "hc.stick1": "1 stick", "hc.sticks": "{0} sticks",
+  // 4.29: the OLED page
+  "nav.oled": "OLED",
+  "ol.title": "OLED monitor",
+  "ol.sub": "A panel test, and the best settings for what you do",
+  "ol.refresh": "Read again",
+  "ol.err": "The screens could not be read",
+  "ol.on": "on",
+  "ol.off": "off",
+  "ol.is.yes": "OLED",
+  "ol.is.likely": "Probably OLED",
+  "ol.is.no": "Not OLED",
+  "ol.is.x": "Panel type not said",
+  "ol.askOled": "The monitor does not clearly say what its panel is.",
+  "ol.notOled": "The test and the settings work here too, but the burn-in advice is for OLED.",
+  "ol.isYes": "It is OLED",
+  "ol.isNot": "It is not OLED",
+  "ol.noHDR": "no HDR",
+  "ol.bits": "{0}-bit",
+  "ol.nits": "up to {0} nits",
+  "ol.year": "made in {0}",
+  "ol.res": "It runs at {0} × {1} but can do {2} × {3} — the picture is not at its native resolution.",
+  "ol.resBtn": "Display settings",
+  "ol.best": "The best settings",
+  "ol.bestD": "Choose what you use the monitor for. Nothing changes until you press a button, and everything can be put back.",
+  "ol.u.daily": "Every day",
+  "ol.u.dailyD": "A bit of everything",
+  "ol.u.games": "Games",
+  "ol.u.gamesD": "The best picture, HDR",
+  "ol.u.esports": "Competitive games",
+  "ol.u.esportsD": "The fastest response, a clear picture",
+  "ol.u.movies": "Films and series",
+  "ol.u.moviesD": "HDR and smooth 24 fps",
+  "ol.u.streams": "Streams and video",
+  "ol.u.streamsD": "Twitch, YouTube, 60 fps",
+  "ol.u.work": "Work and text",
+  "ol.u.workD": "Hours of a still screen",
+  "ol.u.care": "Panel care",
+  "ol.u.careD": "The least wear",
+  "ol.i.hz": "Refresh rate",
+  "ol.i.hdr": "HDR",
+  "ol.i.bright": "Monitor brightness",
+  "ol.w.hz.1": "The highest the monitor can do at this resolution. It asks to be kept within 15 seconds, else it goes back by itself.",
+  "ol.w.hz.24": "Divides evenly by a film's 24 frames — motion is even, without judder. It asks to be kept within 15 seconds.",
+  "ol.w.hz.60": "Divides evenly by a stream's 60 frames. It asks to be kept within 15 seconds.",
+  "ol.w.hdrOn": "This is where OLED shines: true black next to bright lights. The screen goes dark for a second while it changes.",
+  "ol.w.hdrOff": "Most content is not HDR; with it off its colours are right and the panel works less hard.",
+  "ol.w.bright": "A starting point for a normally lit room — adjust it to taste. A lower brightness wears an OLED more slowly.",
+  "ol.na.hdr": "This screen, its cable or its driver does not offer HDR to Windows.",
+  "ol.na.bright": "The monitor does not let programs set its brightness. Turn on DDC/CI in its menu, or set it there to about {0}%.",
+  "ol.w.taskbar-autohide": "The taskbar is the most common cause of burn-in: it sits in one place all day. It shows when you point at the edge.",
+  "ol.w.screen-off-5": "No still picture while you are away, and the monitor gets time for its own pixel refresh.",
+  "ol.w.dark-mode": "A black OLED pixel is switched off: less wear and less light in your eyes.",
+  "ol.w.windowed-opt": "Games in a window get lower latency and can use HDR and the variable refresh rate.",
+  "ol.w.vrr-windowed": "The refresh rate follows the frames in games that do not support it themselves. If dark scenes flicker, turn it off — a trait of OLED.",
+  "ol.w.auto-hdr": "Older games without HDR get a wider range of light. Works only with HDR on.",
+  "ol.w.game-mode": "Windows puts the game before background work.",
+  "ol.w.hags": "The graphics card schedules its own work — slightly lower latency, and needed for Frame Generation. Needs a restart.",
+  "ol.w.hdr-video": "HDR video in the browser and in apps plays as HDR.",
+  "ol.w.font-grayscale": "OLED subpixels are laid out differently from an LCD's, so ClearType leaves coloured edges on letters. This removes them.",
+  "ol.w.wallpaper-black": "An empty desktop wears nothing. Your picture is kept and put back.",
+  "ol.w.desktop-icons-off": "Icons sit in one place for years. They stay in the Desktop folder.",
+  "ol.opt": "optional",
+  "ol.set": "Already so",
+  "ol.all": "Apply all",
+  "ol.some": "Apply selected ({0})",
+  "ol.can": "{0} to change; “all” includes the optional ones",
+  "ol.allSet": "Everything that can be is already so.",
+  "ol.busy": "Applying… The first system change may make a restore point (1–2 minutes).",
+  "ol.twBusy": "Another tweak is being applied — try again",
+  "ol.done": "Settings applied: {0}",
+  "ol.doneBad": "Applied: {0}, failed: {1} — the reason is next to each",
+  "ol.explorer": "Restart Explorer",
+  "ol.undoD": "Changed from this page: {0}",
+  "ol.undo": "Put back as it was",
+  "ol.undone": "Everything is back as it was",
+  "ol.undoBad": "Not put back: {0} — try again",
+  "ol.menu": "In the monitor's own menu",
+  "ol.menuD": "Windows does not have these — set them with the monitor's buttons. Tick the ones you have done. Each brand names them differently.",
+  "ol.m.shift": "Pixel shift — on",
+  "ol.m.shiftD": "Pixel Shift, Screen Move, Orbit: the picture moves by a few pixels so no sharp edge stays in one place.",
+  "ol.m.refresh": "Pixel refresh — automatic",
+  "ol.m.refreshD": "Pixel Refresh, Pixel Cleaning, OLED Care: let it run by itself. Run the long manual one rarely — it wears the panel a little.",
+  "ol.m.power": "Do not cut its power",
+  "ol.m.powerD": "The refresh runs while the monitor is in standby. A power strip switched off every night prevents it.",
+  "ol.m.dim": "Logo and static dimming — on",
+  "ol.m.dimD": "Logo Dimming, Taskbar Dimming, Boundary Detection: dims only what does not move.",
+  "ol.m.uniform": "Uniform brightness — on",
+  "ol.m.uniformD": "Uniform Brightness: the picture does not get darker when you open a big white window.",
+  "ol.m.hdrmode": "HDR mode",
+  "ol.m.hdrmode.game": "In a bright room: Peak 1000 (or High). In a dark one: True Black 400 — more accurate and steadier.",
+  "ol.m.hdrmode.film": "For films in a dark room: True Black 400 or Cinema HDR — the most accurate black and tones.",
+  "ol.m.temp": "Colour temperature 6500K or sRGB",
+  "ol.m.tempD": "The most accurate colours for video and work. Factory modes are often colder and oversaturated.",
+  "ol.m.sharp": "Sharpness — neutral",
+  "ol.m.sharpD": "Usually 50 (or 0 on some brands). More draws halos around letters.",
+  "ol.m.range": "Full RGB range",
+  "ol.m.rangeD": "RGB Range: Full in both the monitor and the graphics card's program. If they differ, black turns gray.",
+  "ol.m.async": "Adaptive Sync — on",
+  "ol.m.asyncD": "G-SYNC / FreeSync: turn it on in the graphics card's program too. An OLED does not need the Overdrive modes.",
+  "ot.title": "Panel test",
+  "ot.sub": "11 patterns over the whole screen, about 2 minutes. The app cannot see what the panel shows — you mark it, and the app says what it is. Wipe the screen and turn off the light first.",
+  "ot.start": "Start the test",
+  "ot.again": "Test again",
+  "ot.noFull": "The window could not cover the screen — try again",
+  "ot.black": "Black",
+  "ot.blackD": "All of it should be completely dark. Look for glowing dots.",
+  "ot.white": "White",
+  "ot.whiteD": "Look for dark dots, patches of another shade, and shadows of the taskbar or icons.",
+  "ot.red": "Red",
+  "ot.redD": "Look for black dots and shadows. Burn-in often shows on one colour only.",
+  "ot.green": "Green",
+  "ot.greenD": "Look for black dots and shadows of logos, bars and icons.",
+  "ot.blue": "Blue",
+  "ot.blueD": "Blue ages the fastest. Look for darker places where something is always shown.",
+  "ot.gray": "Gray",
+  "ot.grayD": "The best pattern for burn-in: look for outlines of windows, a taskbar or a game's interface.",
+  "ot.dark": "Near black",
+  "ot.darkD": "Faint vertical stripes and unevenness are normal for an OLED here. Mark only what is clearly visible.",
+  "ot.grad": "Gradients",
+  "ot.gradD": "The change should be smooth. Very fine steps are normal; wide stripes or tinted gray are not.",
+  "ot.near": "The darkest you can see",
+  "ot.nearD": "The squares get lighter from 1 to 10. Choose the first one you can tell from the background.",
+  "ot.text": "Text",
+  "ot.textD": "Look at the letters up close: do they have green, red or purple edges?",
+  "ot.sample": "The quick brown fox jumps over the lazy dog — 0123456789. Illill rn m WMwm @#&%",
+  "ot.motion": "Motion",
+  "ot.motionD": "Follow the bars with your eyes. They should move evenly, with clear edges.",
+  "ot.fps": "The screen draws {0} frames a second (set to {1} Hz).",
+  "ot.k.dot": "Dot",
+  "ot.k.line": "Line",
+  "ot.k.shadow": "Shadow",
+  "ot.k.tint": "Tinted patch",
+  "ot.a.ok": "It is fine",
+  "ot.a.bands": "Wide stripes",
+  "ot.a.fringe": "Coloured edges",
+  "ot.a.stutter": "It stutters",
+  "ot.back": "Back",
+  "ot.stop": "Stop",
+  "ot.clean": "Clean — next",
+  "ot.next": "Next",
+  "ot.finish": "See the result",
+  "ot.unmark": "Remove the mark",
+  "ot.keysMark": "Click a problem to mark it, and the mark to remove it. Space — next · ← back · ↑ ↓ moves this panel · H hides it · Esc stops",
+  "ot.keys": "Space — next · ← back · ↑ ↓ moves this panel · H hides it · Esc stops",
+  "ot.saved": "The result is saved",
+  "ot.map": "Places marked on the screen: {0}",
+  "ot.noSpots": "Nothing marked",
+  "ot.v.ok": "The panel looks healthy",
+  "ot.v.warn": "Something to keep an eye on",
+  "ot.v.bad": "The panel has a fault",
+  "ot.when": "Tested on {0}",
+  "ot.fresh": "new places since {1}: {0}",
+  "ot.same": "nothing new since {0}",
+  "ot.f.line": "A line across the screen",
+  "ot.f.lineD": "Change the cable and try another port. If the line stays, the panel is faulty — a warranty case.",
+  "ot.f.dead": "Dead pixel",
+  "ot.f.deadD": "Black on every colour, so it does not light at all. No software fixes it. Check your warranty's dead pixel policy.",
+  "ot.f.sub": "Dead subpixel",
+  "ot.f.subD": "Missing on some colours only: one coloured part of the pixel does not light. It rarely shows in normal use.",
+  "ot.f.stuck": "Stuck pixel",
+  "ot.f.stuckD": "It glows even on black. Run the pixel refresh from the monitor's menu and test again; sometimes it goes away.",
+  "ot.f.ghost": "A shadow — it may be temporary",
+  "ot.f.ghostD": "Run the pixel refresh, leave the monitor in standby overnight and test again. If the shadow is still there, it will be shown as burn-in.",
+  "ot.f.burn": "Burn-in",
+  "ot.f.burnD": "The shadow was there in the previous test too, so it is permanent. Many OLED monitors have a 2–3 year burn-in warranty — check yours. Choose “Panel care” below.",
+  "ot.f.tint": "A patch of another shade",
+  "ot.f.tintD": "A faint pink or green tint is normal, especially off-centre. A strong, clearly visible one is a reason to exchange it.",
+  "ot.f.tintDark": "Uneven near-black",
+  "ot.f.tintDarkD": "Normal for an OLED, and not visible in ordinary pictures.",
+  "ot.f.dirt": "A dot on white or gray only",
+  "ot.f.dirtD": "Most likely dust: everything lights on the pure colours. Wipe the screen and test again.",
+  "ot.f.crush": "Dark detail is lost",
+  "ot.f.crushD": "Raise Black Stabilizer / Shadow Boost a little in the monitor's menu, and check that the RGB range is Full everywhere.",
+  "ot.f.bands": "Stripes in gradients",
+  "ot.f.bandsD": "Set 10-bit colour in the graphics card's program if it offers it, and turn off modes that “enhance” colour.",
+  "ot.f.fringe": "Coloured edges on letters",
+  "ot.f.fringeD": "Normal for OLED subpixels. “Grayscale font smoothing” under “Work and text” reduces it.",
+  "ot.f.stutter": "Motion stutters",
+  "ot.f.stutterD": "Close programs that load the graphics card and test again. If it stays, check the driver on the Graphics card page.",
+  "ot.f.slow": "The screen draws fewer frames than it is set to",
+  "ot.f.slowD": "It may be a busy graphics card, battery saving or a slower second screen. Close other programs and test again.",
+  "pal.a.oled": "Test the monitor (OLED)",
+  "tw.auto-hdr.n": "Auto HDR for games",
+  "tw.auto-hdr.d": "Windows widens the light range of games without HDR. Works only while HDR is on.",
+  "tw.vrr-windowed.n": "Variable refresh rate for more games",
+  "tw.vrr-windowed.d": "For DirectX 11 games that do not support G-SYNC / FreeSync / Adaptive Sync themselves. Needs a monitor that has it.",
+  "tw.taskbar-autohide.n": "Hide the taskbar by itself",
+  "tw.taskbar-autohide.d": "It shows when you point at the screen's edge. Protects an OLED from burn-in.",
+  "tw.desktop-icons-off.n": "Hide the desktop icons",
+  "tw.desktop-icons-off.d": "The files stay in the Desktop folder. The same as “Show desktop icons” in the right-click menu.",
+  "tw.font-grayscale.n": "Grayscale font smoothing",
+  "tw.font-grayscale.d": "Instead of ClearType, which is made for LCDs. Removes the coloured edges on an OLED; on an LCD text gets a little softer.",
+  "tw.wallpaper-black.n": "Black desktop",
+  "tw.wallpaper-black.d": "Instead of a picture. Turned off, your old picture shows again.",
+  "tw.screen-off-5.n": "Turn the screen off after 5 minutes",
+  "tw.screen-off-5.d": "3 minutes on battery. A shorter time you have set stays. Video and most games hold it off while they run.",
+  "tw.hdr-video.n": "HDR for video in apps",
+  "tw.hdr-video.d": "“Play streaming HDR video” from Windows' settings. Needs an HDR screen.",
   "nav.gpu": "Graphics card", "gp.title": "Graphics card", "gp.sub": "Sensors, checks and drivers — go back to an older one or take it off like DDU", "gp.refresh": "Read again",
   "gp.loading": "Reading the graphics card, the drivers and the screens…", "gp.none": "No graphics card was found.", "gp.driverV": "Driver {0}",
   "gp.heroBasic": "No driver from the maker — running on Windows' basic one", "gp.st.ok": "Working normally", "gp.st.basic": "Windows' basic driver",
@@ -6571,6 +7040,7 @@ const ICONS = {
   credits: P('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
   refresh: P('<path d="M20 11a8 8 0 0 0-14.7-4.3L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.7 4.3L20 16"/><path d="M20 20v-4h-4"/>'),
   board: P('<rect x="3" y="3" width="18" height="18" rx="2.5"/><rect x="7" y="7" width="5" height="5" rx="1"/><path d="M15 7.5h2.5M15 10.5h2.5M7 15.5h10.5M7 18h6"/>'),
+  oled: P('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M8 8.5h.01M12 8.5h.01M16 8.5h.01M8 11.5h.01M12 11.5h.01M16 11.5h.01"/>'),
   monitor: P('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
   battery: P('<rect x="2.5" y="7" width="16.5" height="10" rx="2"/><path d="M22 10.5v3"/><path d="M6 10v4M9.5 10v4M13 10v4"/>'),
   menu: P('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/>'),
@@ -7196,6 +7666,7 @@ function applyLang() {
   setupMemSegs();
   renderCards(); renderRows();
   setupTwFilter(); renderTweaks();
+  if (S.page === "oled") renderOled();
   setupStartupControls(); renderStartup();
   if (DA.loadedVols) { renderDiskVols(); renderDisk(); }
   if (S.cleanedFreed) $("#bigLabel").textContent = S.lastFreedLabel || ""; else drawHero();
@@ -7293,6 +7764,7 @@ function go(page, opt) {
   if (page === "startup") { loadStartup(); loadBoot(); }
   if (page === "sysinfo") { loadSysInfo(false); loadSiLive(); }
   if (page === "gpu") loadGpu(false);
+  if (page === "oled") loadOled(false);
   if (page === "network") loadNet(false);
   if (page === "wupd") loadWu();
   if (page === "nmerge") loadNm(true);
@@ -11964,7 +12436,7 @@ $("#rcHist").addEventListener("click", () => go("history"));
 // the tweaks and the cleaned space stay)
 const SET0 = JSON.parse(JSON.stringify(S.settings));
 $("#setReset").addEventListener("click", () => confirmBox({ title: t("set.resetT"), text: t("set.resetAsk"), okText: t("set.resetBtn"), danger: true, ok: () => {
-  const keep = { lang: S.settings.lang, lifetime: S.settings.lifetime, carbonSeen: true, lastVersion: S.settings.lastVersion, bootSeen: S.settings.bootSeen, uiMode: S.settings.uiMode, scoreHist: S.settings.scoreHist, logSeen: S.settings.logSeen };
+  const keep = { lang: S.settings.lang, lifetime: S.settings.lifetime, carbonSeen: true, lastVersion: S.settings.lastVersion, bootSeen: S.settings.bootSeen, uiMode: S.settings.uiMode, scoreHist: S.settings.scoreHist, oledTests: S.settings.oledTests, oledUndo: S.settings.oledUndo, oledIs: S.settings.oledIs, logSeen: S.settings.logSeen };
   S.settings = Object.assign(JSON.parse(JSON.stringify(SET0)), keep);
   clearTimeout(saveT); api.saveSettings(S.settings).then(() => { window.__reset = true; if (native) location.reload(); else { applyTheme(S.settings.theme); applyAccent(S.settings.accent); applyDensity(); navFavApply(); navMiniApply(); setupThemeSeg(); setupDensitySeg(); toast(t("set.resetDone"), "check"); } });
 } }));
@@ -11983,7 +12455,7 @@ $("#hiSave").addEventListener("click", async () => {
 $("#hiRestore").addEventListener("click", () => go("restore"));
 
 /* Keyboard shortcuts */
-const PAGES = ["home", "clean", "memory", "game", "disk", "dupes", "tidy", "programs", "procs", "startup", "tweaks", "debloat", "check", "sysinfo", "gpu", "wupd", "bench", "optimize", "network", "nmerge", "repair", "history", "restore", "ext", "pass", "av", "bsod", "recover", "logs", "settings", "credits"];
+const PAGES = ["home", "clean", "memory", "game", "disk", "dupes", "tidy", "programs", "procs", "startup", "tweaks", "debloat", "check", "sysinfo", "gpu", "oled", "wupd", "bench", "optimize", "network", "nmerge", "repair", "history", "restore", "ext", "pass", "av", "bsod", "recover", "logs", "settings", "credits"];
 document.addEventListener("keydown", e => {
   if ($("#veil").classList.contains("on") || $("#sveil").classList.contains("on") || !$("#ppVeil").hidden) return;
   if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K" || e.key === "p" || e.key === "P")) { e.preventDefault(); if ($("#palVeil").classList.contains("on")) palClose(); else palOpen(); return; }
@@ -13375,11 +13847,330 @@ on("auto-clean", d => {
 });
 
 /* =====================================================================
+   OLED (4.29): the panel test, and the best settings for what the screen is
+   used for. The app cannot see what a panel really shows: the test puts clean
+   patterns over the whole screen, the user marks what is wrong, and from the
+   colours it shows on follows what it is.
+===================================================================== */
+const OL = { ds: null, dev: "", loading: false, err: "", busy: false, pick: {}, st: {}, rowErr: {} };
+const olD = () => (OL.ds || []).find(d => d.name === OL.dev) || (OL.ds || [])[0];
+const olKey = d => d.monitor || d.name; // the results belong to the monitor, not to its place
+const olSet = (k, sub, v) => { const o = S.settings[k] = Object.assign({}, S.settings[k]); if (v === undefined) delete o[sub]; else o[sub] = v; storeSettings(); };
+const olIs = d => { const u = (S.settings.oledIs || {})[olKey(d)]; return u === undefined ? d.oled : u ? "yes" : "no"; };
+
+/* What suits which use. hz: the highest rate, or the highest that fits films
+   (24 fps) or streams (60 fps) without a remainder; hdr; bright: a starting
+   point in %, for a normally lit room; on: tweaks that are ticked; opt:
+   offered, not ticked. */
+const OL_PLAN = {
+  daily: { icon: "sparkle", hz: 1, hdr: false, bright: 50, on: ["taskbar-autohide", "screen-off-5", "dark-mode", "windowed-opt", "vrr-windowed"], opt: ["font-grayscale", "wallpaper-black", "hdr-video"] },
+  games: { icon: "gamepad", hz: 1, hdr: true, bright: 80, on: ["game-mode", "windowed-opt", "auto-hdr", "vrr-windowed", "hags", "taskbar-autohide", "screen-off-5"], opt: ["dark-mode"] },
+  esports: { icon: "bolt", hz: 1, hdr: false, bright: 85, on: ["game-mode", "windowed-opt", "hags", "taskbar-autohide", "screen-off-5"], opt: ["vrr-windowed", "dark-mode"] },
+  movies: { icon: "eye", hz: 24, hdr: true, bright: 60, on: ["hdr-video", "taskbar-autohide", "screen-off-5", "dark-mode"], opt: ["wallpaper-black"] },
+  streams: { icon: "speaker", hz: 60, hdr: false, bright: 55, on: ["taskbar-autohide", "screen-off-5", "dark-mode"], opt: ["hdr-video", "wallpaper-black"] },
+  work: { icon: "type", hz: 1, hdr: false, bright: 35, on: ["taskbar-autohide", "screen-off-5", "dark-mode", "font-grayscale"], opt: ["wallpaper-black", "desktop-icons-off"] },
+  care: { icon: "shield", hz: 0, hdr: false, bright: 30, on: ["taskbar-autohide", "screen-off-5", "dark-mode", "wallpaper-black", "desktop-icons-off"], opt: [] },
+};
+// what only the monitor's own menu has, for each use
+const OL_MENU = {
+  daily: ["shift", "refresh", "power", "dim", "uniform", "temp", "sharp"], games: ["async", "hdrmode", "shift", "refresh", "power", "range", "sharp"],
+  esports: ["async", "uniform", "shift", "refresh", "power", "range", "sharp"], movies: ["hdrmode", "temp", "range", "shift", "refresh", "power", "sharp"],
+  streams: ["temp", "dim", "shift", "refresh", "power", "sharp"], work: ["uniform", "temp", "dim", "shift", "refresh", "power", "sharp"], care: ["dim", "shift", "refresh", "power", "uniform"],
+};
+const olUse = () => OL_PLAN[S.settings.oledUse] ? S.settings.oledUse : "daily";
+function olBestHz(d, step) {
+  if (!step || !d.rates.length) return 0;
+  return Math.max(0, ...d.rates.filter(r => r % step === 0 && (step === 1 || r >= 48))) || d.maxHz;
+}
+/* The list for a screen and a use: { id, kind, now, want, set (already so), na
+   (why not), opt (not ticked by itself) }. */
+function olItems(d, use) {
+  const p = OL_PLAN[use], out = [], hz = olBestHz(d, p.hz), hdr = !!(p.hdr && d.hdr.can);
+  if (hz) out.push({ id: "hz", kind: "hz", now: d.hz + " Hz", want: hz, to: hz + " Hz", set: Math.abs(d.hz - hz) <= 1 });
+  if (d.hdr.can || p.hdr) out.push({ id: "hdr", kind: "hdr", now: t(d.hdr.on ? "ol.on" : "ol.off"), want: hdr, to: t(hdr ? "ol.on" : "ol.off"), set: d.hdr.can && d.hdr.on === hdr, na: d.hdr.can ? "" : t("ol.na.hdr") });
+  if (!hdr) out.push({ id: "bright", kind: "bright", now: d.bright.ok ? d.bright.now + "%" : "", want: p.bright, to: p.bright + "%", set: d.bright.ok && Math.abs(d.bright.now - p.bright) <= 5, na: d.bright.ok ? "" : t("ol.na.bright", p.bright) });
+  p.on.concat(p.opt).forEach(id => {
+    const s = TW.state[id] || {};
+    out.push({ id, kind: "tweak", want: true, set: s.state === "on", na: s.state === "na" ? s.note || t("tw.failed") : "", opt: p.opt.includes(id) });
+  });
+  return out;
+}
+const olCan = x => !x.set && !x.na;
+const olPicked = x => olCan(x) && (OL.pick[x.id] === undefined ? !x.opt : OL.pick[x.id]);
+
+// what undo still has to put back (changed again by hand, or not kept: already gone)
+function olUndoItems() {
+  return ((S.settings.oledUndo || {}).items || []).filter(u => {
+    if (u.kind === "tweak") return (TW.state[u.id] || {}).state !== "off";
+    const d = (OL.ds || []).find(x => x.name === u.dev);
+    return !d || (u.kind === "hdr" ? d.hdr.on !== u.was : u.kind === "hz" ? d.hz !== u.was : !d.bright.ok || Math.abs(d.bright.now - u.was) > 2);
+  });
+}
+async function loadOled(force) {
+  if (OL.loading) return;
+  if (OL.ds && !force) { renderOled(); return; }
+  OL.loading = true; $("#olRefresh").classList.add("spin");
+  if (!OL.ds) renderOled();
+  try {
+    while (TW.loading) await new Promise(r => setTimeout(r, 100));
+    if (!TW.loaded) await loadTweaks(); else ((await api.tweakStates()) || []).forEach(x => { if (x.state !== "pending") TW.state[x.id] = x; });
+    OL.ds = (await api.oledState()) || []; OL.err = "";
+  } catch (e) { OL.err = String((e && e.message) || e); }
+  OL.loading = false; $("#olRefresh").classList.remove("spin");
+  renderOled();
+}
+function renderOled() {
+  const el = $("#olBody"), d = olD();
+  if (!d) { el.innerHTML = `<div class="empty">${OL.err ? `<b>${esc(t("ol.err"))}</b>${esc(OL.err)}` : OL.ds ? esc(t("gp.noScreens")) : `<span class="spin"></span>`}</div>`; return; }
+  const is = olIs(d), use = olUse(), items = olItems(d, use), n = items.filter(olPicked).length, can = items.filter(olCan).length, undo = olUndoItems();
+  const chip = (x, c) => x ? `<span class="chip ${c || ""}">${esc(x)}</span>` : "";
+  const care = S.settings.oledCare || {}, locked = OL.busy || !!GP.ask;
+  el.innerHTML = `${OL.ds.length > 1 ? `<div class="seg" id="olPick"></div>` : ""}
+    <div class="si-hero gp-hero ol-hero"><div class="hi"></div><div class="ht"><h2>${esc(d.monitor || d.name)}</h2>
+      <div class="chips">${chip(t("ol.is." + (is || "x")), is === "yes" || is === "likely" ? "ok" : is ? "warn" : "")}${chip(d.inches ? d.inches + "″" : "")}${chip(`${d.w} × ${d.h}`, d.maxW > d.w ? "warn" : "")}${chip(d.hz + " Hz", d.maxHz > d.hz + 1 ? "warn" : "")}${chip(d.hdr.can ? "HDR " + t(d.hdr.on ? "ol.on" : "ol.off") : t("ol.noHDR"))}${chip(d.hdr.bits ? t("ol.bits", d.hdr.bits) : "")}${chip(d.maxNits ? t("ol.nits", nfi(d.maxNits)) : "")}${chip(d.year ? t("ol.year", d.year) : "")}${chip(d.conn ? t("gp.conn." + d.conn) : "")}</div>
+      ${is === "yes" && (S.settings.oledIs || {})[olKey(d)] === undefined ? "" : `<div class="ol-ask"><span>${esc(t(is === "no" ? "ol.notOled" : "ol.askOled"))}</span><button class="btn small" id="olYes">${esc(t(is === "yes" ? "ol.isNot" : "ol.isYes"))}</button></div>`}
+      ${d.maxW > d.w ? `<div class="ol-ask"><span>${esc(t("ol.res", d.w, d.h, d.maxW, d.maxH))}</span><button class="btn small" id="olRes">${esc(t("ol.resBtn"))}</button></div>` : ""}</div></div>
+    <div class="ol-card"><div class="dh-head"><h3>${esc(t("ot.title"))}</h3><button class="btn primary" id="olTest" ${locked ? "disabled" : ""}>${ICONS.monitor}<span>${esc(t(olLast(d) ? "ot.again" : "ot.start"))}</span></button></div>
+      <div class="dh-sub">${esc(t("ot.sub"))}</div><div id="olRes2">${olResHtml(d)}</div></div>
+    <div class="ol-card"><div class="dh-head"><h3>${esc(t("ol.best"))}</h3></div><div class="dh-sub">${esc(t("ol.bestD"))}</div>
+      <div class="ol-uses" role="group" aria-label="${esc(t("ol.best"))}">${Object.keys(OL_PLAN).map(u => `<button class="ol-use" data-olu="${u}" aria-pressed="${u === use}" ${OL.busy ? "disabled" : ""}>${ICONS[OL_PLAN[u].icon]}<b>${esc(t("ol.u." + u))}</b><span>${esc(t("ol.u." + u + "D"))}</span></button>`).join("")}</div>
+      <div id="olRows">${items.map(olRowHtml).join("")}</div>
+      <div class="ol-acts"><button class="btn primary" id="olAll" ${locked || !can ? "disabled" : ""}>${ICONS.sparkle}<span>${esc(t("ol.all"))}</span></button><button class="btn" id="olSome" ${locked || !n ? "disabled" : ""}><span>${esc(t("ol.some", n))}</span></button>
+        <span class="m">${esc(OL.busy ? t("ol.busy") : can ? t("ol.can", can) : t("ol.allSet"))}</span></div>
+      ${undo.length ? `<div class="ol-undo"><span>${esc(t("ol.undoD", undo.length))}</span><button class="btn small" id="olUndo" ${locked ? "disabled" : ""}>${ICONS.undo}<span>${esc(t("ol.undo"))}</span></button></div>` : ""}</div>
+    <div class="ol-card"><div class="dh-head"><h3>${esc(t("ol.menu"))}</h3></div><div class="dh-sub">${esc(t("ol.menuD"))}</div>
+      ${OL_MENU[use].map(k => `<label class="ol-row"><input type="checkbox" class="cb" data-olm="${k}" ${care[olKey(d) + "|" + k] ? "checked" : ""}><div><b>${esc(t("ol.m." + k))}</b><div class="d">${esc(t(k === "hdrmode" ? "ol.m.hdrmode." + (use === "movies" ? "film" : "game") : "ol.m." + k + "D"))}</div></div><span></span></label>`).join("")}</div>`;
+  if (OL.ds.length > 1) makeSeg($("#olPick"), OL.ds.map(x => ({ v: x.name, label: x.monitor || x.name })), d.name, v => { if (OL.busy) return; OL.dev = v; OL.pick = {}; OL.rowErr = {}; renderOled(); });
+  const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+  on("#olYes", () => { olSet("oledIs", olKey(d), is !== "yes"); renderOled(); });
+  on("#olRes", () => api.openDisplaySettings());
+  on("#olTest", () => otStart(d));
+  on("#olAll", () => olApply(d, items.filter(olCan)));
+  on("#olSome", () => olApply(d, items.filter(olPicked)));
+  on("#olUndo", olUndo);
+  el.querySelectorAll("[data-olu]").forEach(b => b.addEventListener("click", () => { S.settings.oledUse = b.dataset.olu; storeSettings(); OL.pick = {}; OL.rowErr = {}; renderOled(); $(`[data-olu="${b.dataset.olu}"]`).focus(); }));
+  el.querySelectorAll("[data-olp]").forEach(c => c.addEventListener("change", () => { OL.pick[c.dataset.olp] = c.checked; const k = olItems(d, use).filter(olPicked).length; $("#olSome span").textContent = t("ol.some", k); $("#olSome").disabled = locked || !k; }));
+  el.querySelectorAll("[data-olm]").forEach(c => c.addEventListener("change", () => olSet("oledCare", olKey(d) + "|" + c.dataset.olm, c.checked || undefined)));
+}
+function olRowHtml(x) {
+  const st = OL.st[x.id], name = x.kind === "tweak" ? twName(x.id) : t("ol.i." + x.id);
+  const why = x.na || (x.kind === "hz" ? t("ol.w.hz." + (OL_PLAN[olUse()].hz)) : x.kind === "hdr" ? t(x.want ? "ol.w.hdrOn" : "ol.w.hdrOff") : t("ol.w." + x.id));
+  const right = st === "run" ? `<span class="spin"></span>` : x.set ? `<span class="ok">${ICONS.check}</span><span class="ok">${esc(x.kind === "tweak" ? t("ol.set") : x.to)}</span>` : x.na ? "—" : x.kind === "tweak" ? "" : `${esc(x.now)} → ${esc(x.to)}`;
+  return `<label class="ol-row ${x.set ? "set" : ""} ${x.na ? "na" : ""}" data-olr="${x.id}"><input type="checkbox" class="cb" data-olp="${x.id}" ${x.set || olPicked(x) ? "checked" : ""} ${olCan(x) && !OL.busy ? "" : "disabled"}>
+    <div><b>${esc(name)}</b>${x.opt ? `<span class="opt">${esc(t("ol.opt"))}</span>` : ""}<div class="d">${esc(why)}</div>${OL.rowErr[x.id] ? `<div class="err">${esc(OL.rowErr[x.id])}</div>` : ""}</div><div class="r">${right}</div></label>`;
+}
+/* One after another: HDR before the brightness (each HDR mode has its own), the
+   refresh rate last, because it waits for "Keep". What was there is noted
+   before each change, once: undo goes back to before the first one. */
+const OL_ORDER = { hdr: 0, bright: 1, tweak: 2, hz: 3 };
+async function olDo(d, x) {
+  if (x.kind === "hdr") return api.oledSetHDR(d.name, x.want);
+  if (x.kind === "bright") return api.oledSetBrightness(d.name, x.want);
+  if (x.kind === "tweak") return (await runTweak(x.id, x.want, { source: "oled" }, true)) || { error: t("ol.twBusy") };
+  await gpSetRate(d, x.want);
+  return GP.ask ? { ok: true } : { error: t("tw.failed") };
+}
+async function olApply(d, list) {
+  if (OL.busy || GP.ask || !list.length) return;
+  OL.busy = true; OL.rowErr = {};
+  let ok = 0, bad = 0, explorer = false, reboot = false;
+  S.settings.oledUndo = { at: Date.now(), items: olUndoItems() };
+  for (const x of list.slice().sort((a, b) => OL_ORDER[a.kind] - OL_ORDER[b.kind])) {
+    OL.st = { [x.id]: "run" }; renderOled();
+    const was = { id: x.id, kind: x.kind, dev: x.kind === "tweak" ? "" : d.name, was: x.kind === "hdr" ? d.hdr.on : x.kind === "bright" ? d.bright.now : x.kind === "hz" ? d.hz : false };
+    let r; try { r = await olDo(d, x); } catch (e) { r = { error: String((e && e.message) || e) }; }
+    if (r && r.ok) {
+      ok++; explorer = explorer || !!r.explorer; reboot = reboot || !!r.reboot;
+      if (x.kind === "hdr") { d.hdr.on = x.want; const n = ((await api.oledState()) || []).find(y => y.name === d.name); if (n) d.bright = n.bright; } else if (x.kind === "bright") d.bright.now = x.want;
+      const u = S.settings.oledUndo.items;
+      if (!u.some(y => y.id === was.id && y.dev === was.dev)) u.push(was);
+      storeSettings();
+    } else { bad++; OL.rowErr[x.id] = (r && r.error) || t("tw.failed"); }
+  }
+  OL.busy = false; OL.st = {};
+  toast(t(bad ? "ol.doneBad" : "ol.done", ok, bad) + (reboot ? " " + t("tw.toastReboot") : ""), bad ? "alert" : "check", bad ? "warn" : "", explorer ? { label: t("ol.explorer"), run: () => api.restartExplorer() } : undefined);
+  olAfter();
+}
+// the page is read again; with a refresh rate waiting for "Keep", after that
+function olAfter() {
+  renderOled();
+  if (!GP.ask) { loadOled(true); return; }
+  const w = setInterval(() => { if (!GP.ask) { clearInterval(w); loadOled(true); } }, 300);
+}
+async function olUndo() {
+  if (OL.busy || GP.ask) return;
+  OL.busy = true; renderOled();
+  const left = [];
+  for (const u of olUndoItems().reverse()) {
+    let r;
+    try {
+      if (u.kind === "hdr") r = await api.oledSetHDR(u.dev, u.was);
+      else if (u.kind === "bright") r = await api.oledSetBrightness(u.dev, u.was);
+      else if (u.kind === "hz") { r = await api.gpuSetRefresh(u.dev, u.was); if (r && r.ok) await api.gpuKeepRefresh(u.dev); }
+      else r = await runTweak(u.id, false, { source: "undo" }, true);
+    } catch (e) { r = null; }
+    if (!r || !r.ok) left.unshift(u);
+  }
+  S.settings.oledUndo = { at: Date.now(), items: left };
+  storeSettings(); OL.busy = false; OL.pick = {}; OL.rowErr = {};
+  toast(t(left.length ? "ol.undoBad" : "ol.undone", left.length), left.length ? "alert" : "undo", left.length ? "warn" : "");
+  loadOled(true);
+}
+
+/* ---------------- the panel test ---------------- */
+const OT_STEPS = ["black", "white", "red", "green", "blue", "gray", "dark", "grad", "near", "text", "motion"];
+const OT_COL = { black: "#000000", white: "#ffffff", red: "#ff0000", green: "#00ff00", blue: "#0000ff", gray: "#808080", dark: "#0d0d0d" };
+const OT_NEAR = [1, 2, 3, 4, 6, 8, 10, 13, 16, 20];
+const OT = { on: false, i: 0, kind: "dot", res: null, d: null, quietT: 0, raf: 0 };
+async function otStart(d) {
+  if (OT.on || OL.busy) return;
+  OT.on = true;
+  let ok = false; try { ok = await api.oledFull(d.name, true); } catch (e) {}
+  if (!ok) { OT.on = false; try { await api.oledFull(d.name, false); } catch (e) {} toast(t("ot.noFull"), "alert", "warn"); return; }
+  Object.assign(OT, { i: 0, kind: "dot", d, res: { marks: [] } });
+  const el = document.createElement("div"); el.id = "ot"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", t("ot.title"));
+  document.body.appendChild(el);
+  el.addEventListener("mousemove", otWake); el.addEventListener("click", otClick);
+  document.addEventListener("keydown", otKeys, true);
+  otPaint();
+}
+function otWake() {
+  const el = $("#ot"); if (!el) return;
+  el.classList.remove("quiet"); clearTimeout(OT.quietT);
+  OT.quietT = setTimeout(() => { if (!$("#otBar:hover")) el.classList.add("quiet"); else otWake(); }, 3500);
+}
+function otKeys(e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const k = e.key;
+  if (k === "Tab") { otWake(); return; }
+  if ((k === "Enter" || k === " ") && e.target.closest && e.target.closest("#otBar button")) return; // the button itself
+  e.preventDefault(); e.stopPropagation();
+  if (k === "Escape") otEnd(false);
+  else if (k === " " || k === "Enter" || k === "ArrowRight") otGo(1);
+  else if (k === "ArrowLeft" || k === "Backspace") otGo(-1);
+  else if (k === "h" || k === "H" || k === "х" || k === "Х") $("#ot").classList.toggle("quiet");
+  else if (k === "ArrowUp" || k === "ArrowDown") $("#ot").classList.toggle("top", k === "ArrowUp");
+}
+function otGo(by) {
+  if (OT.i + by >= OT_STEPS.length) { otEnd(true); return; }
+  OT.i = Math.max(0, OT.i + by); otPaint();
+}
+function otClick(e) {
+  if (e.target.closest("#otBar")) return;
+  const s = OT_STEPS[OT.i], m = e.target.closest(".mk");
+  if (!OT_COL[s]) return;
+  if (m) OT.res.marks.splice(+m.dataset.m, 1);
+  else OT.res.marks.push({ x: +(e.clientX / innerWidth).toFixed(4), y: +(e.clientY / innerHeight).toFixed(4), kind: OT.kind, step: s });
+  otPaint();
+}
+function otPattern(s) {
+  if (OT_COL[s]) return `<div class="pat" style="background:${OT_COL[s]}"></div>`;
+  if (s === "grad") return ["#fff", "#f00", "#0f0", "#00f"].map((c, i) => `<div class="pat" style="top:${i * 25}%;bottom:${75 - i * 25}%;background:linear-gradient(90deg,#000,${c})"></div>`).join("");
+  if (s === "near") return `<div class="near">${OT_NEAR.map((v, i) => `<i style="background:rgb(${v},${v},${v});color:#3a3a3a">${i + 1}</i>`).join("")}</div>`;
+  if (s === "text") { const x = `<div>${esc(t("ot.sample"))}<small>${esc(t("ot.sample"))}</small></div>`; return `<div class="txt">${x}${x}</div>`; }
+  return `<div class="mv" style="left:0"></div><div class="mv" style="left:0;width:120px"></div>`;
+}
+function otPaint() {
+  const el = $("#ot"), s = OT_STEPS[OT.i], r = OT.res, col = !!OT_COL[s];
+  cancelAnimationFrame(OT.raf);
+  const opts = s === "grad" ? ["ok", "bands"] : s === "text" ? ["ok", "fringe"] : s === "motion" ? ["ok", "stutter"] : s === "near" ? OT_NEAR.map((v, i) => i + 1) : [];
+  el.innerHTML = otPattern(s) + (col ? r.marks.map((m, i) => m.step === s ? `<button class="mk ${m.kind}" data-m="${i}" style="left:${m.x * 100}%;top:${m.y * 100}%" aria-label="${esc(t("ot.unmark"))}"></button>` : "").join("") : "")
+    + `<div id="otBar"><span class="n">${OT.i + 1} / ${OT_STEPS.length}</span><h2>${esc(t("ot." + s))}</h2><p>${esc(t("ot." + s + "D"))}</p>${s === "motion" ? `<p id="otFps"></p>` : ""}
+      <div class="ot-row">${col ? ["dot", "line", "shadow", "tint"].map(k => `<button data-k="${k}" aria-pressed="${OT.kind === k}">${esc(t("ot.k." + k))}</button>`).join("") : opts.map(o => `<button data-a="${o}" aria-pressed="${r[s] === o}">${esc(typeof o === "number" ? String(o) : t("ot.a." + o))}</button>`).join("")}</div>
+      <div class="ot-row"><button id="otBack" ${OT.i ? "" : "disabled"}>${esc(t("ot.back"))}</button><button id="otStop">${esc(t("ot.stop"))}</button><button class="go" id="otNext">${esc(t(OT.i === OT_STEPS.length - 1 ? "ot.finish" : col && !r.marks.some(m => m.step === s) ? "ot.clean" : "ot.next"))}</button></div>
+      <div class="ot-keys">${esc(t(col ? "ot.keysMark" : "ot.keys"))}</div></div>`;
+  el.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => { OT.kind = b.dataset.k; otPaint(); }));
+  el.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => { r[s] = s === "near" ? +b.dataset.a : b.dataset.a; otPaint(); }));
+  $("#otBack").addEventListener("click", () => otGo(-1)); $("#otNext").addEventListener("click", () => otGo(1)); $("#otStop").addEventListener("click", () => otEnd(false));
+  if (s === "motion") otMotion();
+  otWake();
+}
+function otMotion() {
+  const bars = $$("#ot .mv"), at = []; let t0 = 0;
+  const tick = now => {
+    if (!OT.on || OT_STEPS[OT.i] !== "motion") return;
+    if (!t0) t0 = now;
+    at.push(now); if (at.length > 400) at.shift();
+    bars.forEach((b, i) => { b.style.transform = `translateX(${((now - t0) * .96 + i * innerWidth / 2) % (innerWidth + 120) - 120}px)`; });
+    if (at.length > 60 && at.length % 30 === 0) {
+      const gaps = at.slice(1).map((x, i) => x - at[i]).sort((a, b) => a - b);
+      OT.res.fps = Math.round(1000 / gaps[gaps.length >> 1]);
+      const f = $("#otFps"); if (f) f.textContent = t("ot.fps", OT.res.fps, OT.d.hz);
+    }
+    OT.raf = requestAnimationFrame(tick);
+  };
+  OT.raf = requestAnimationFrame(tick);
+}
+async function otEnd(done) {
+  const d = OT.d, res = OT.res;
+  OT.on = false; cancelAnimationFrame(OT.raf); clearTimeout(OT.quietT);
+  document.removeEventListener("keydown", otKeys, true);
+  const el = $("#ot"); if (el) el.remove();
+  try { await api.oledFull(d.name, false); } catch (e) {}
+  if (done) {
+    const k = olKey(d), list = ((S.settings.oledTests || {})[k] || []).slice(-4);
+    list.push(Object.assign(res, { at: Date.now(), hz: d.hz, bits: d.hdr.bits || 0 }));
+    olSet("oledTests", k, list);
+    toast(t("ot.saved"), "check");
+  }
+  renderOled();
+  const c = $("#olTest"); if (c) c.focus();
+}
+
+/* ---------------- what the marks mean ---------------- */
+const olLast = d => ((S.settings.oledTests || {})[olKey(d)] || []).slice(-1)[0];
+const olNear = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * .56) < (a.kind === "dot" && b.kind === "dot" ? .012 : .05);
+// marks of the same kind at the same place on several colours are one spot
+function olSpots(marks) {
+  const out = [];
+  (marks || []).forEach(m => {
+    const s = out.find(x => x.kind === m.kind && olNear(x, m));
+    if (s) { if (!s.on.includes(m.step)) s.on.push(m.step); } else out.push({ x: m.x, y: m.y, kind: m.kind, on: [m.step] });
+  });
+  return out;
+}
+// what one spot is, from the colours it shows on
+function olSpotType(s) {
+  const has = c => s.on.includes(c), rgb = ["red", "green", "blue"].filter(has);
+  if (s.kind === "line") return "line";
+  if (s.kind === "tint") return s.on.every(c => c === "dark" || c === "black") ? "tintDark" : "tint";
+  if (s.kind === "shadow") return "ghost";
+  if (has("black")) return "stuck";
+  if (rgb.length === 3) return "dead";
+  if (rgb.length) return "sub";
+  return "dirt"; // only on white or gray: no colour of its own is missing
+}
+// the findings of a test, the worst first: [{ id, sev, n }]
+function olVerdict(r, prev) {
+  const n = {}, SEV = { line: "bad", dead: "bad", burn: "bad", ghost: "warn", stuck: "warn", sub: "warn", tint: "warn", dirt: "info", tintDark: "info", crush: "info", bands: "info", fringe: "info", stutter: "warn", slow: "warn" };
+  const add = id => { n[id] = (n[id] || 0) + 1; };
+  const before = prev ? olSpots(prev.marks) : [];
+  olSpots(r.marks).forEach(s => { const k = olSpotType(s); add(k === "ghost" && before.some(o => o.kind === "shadow" && olNear(o, s)) ? "burn" : k); }); // a shadow that stays is burn-in
+  if (r.near >= 6) add("crush");
+  if (r.grad === "bands") add("bands");
+  if (r.text === "fringe") add("fringe");
+  if (r.fps && r.hz && r.fps < r.hz * .85) add("slow"); else if (r.motion === "stutter") add("stutter");
+  const rank = { bad: 0, warn: 1, info: 2 }, f = Object.keys(n).map(id => ({ id, sev: SEV[id], n: n[id] })).sort((a, b) => rank[a.sev] - rank[b.sev]);
+  return { sev: f.length ? (f[0].sev === "info" ? "ok" : f[0].sev) : "ok", f };
+}
+function olResHtml(d) {
+  const list = (S.settings.oledTests || {})[olKey(d)] || [], r = list[list.length - 1], prev = list[list.length - 2];
+  if (!r) return "";
+  const v = olVerdict(r, prev), spots = olSpots(r.marks), old = prev ? olSpots(prev.marks) : null;
+  const fresh = old ? spots.filter(s => !old.some(o => o.kind === s.kind && olNear(o, s))).length : 0;
+  const when = x => new Date(x).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
+  return `<div class="ol-res"><div class="ol-map" style="aspect-ratio:${d.w} / ${d.h}" role="img" aria-label="${esc(t("ot.map", spots.length))}">${spots.length ? spots.map(s => `<i class="${s.kind}" style="left:${s.x * 100}%;top:${s.y * 100}%"></i>`).join("") : `<span>${esc(t("ot.noSpots"))}</span>`}</div>
+    <div><div class="ol-verdict ${v.sev}">${esc(t("ot.v." + v.sev))}</div><div class="dh-sub" style="margin:2px 0 0">${esc(t("ot.when", when(r.at)))}${old ? " · " + esc(fresh ? t("ot.fresh", fresh, when(prev.at)) : t("ot.same", when(prev.at))) : ""}</div>
+      ${v.f.map(f => `<div class="ol-find"><span class="hm-dot ${f.sev === "bad" ? "bad" : f.sev === "warn" ? "warn" : "off"}"></span><div><b>${esc(t("ot.f." + f.id) + (f.n > 1 ? " (" + f.n + ")" : ""))}</b><span class="d">${esc(t("ot.f." + f.id + "D"))}</span></div></div>`).join("")}</div></div>`;
+}
+$("#olRefresh").addEventListener("click", () => loadOled(true));
+
+/* =====================================================================
    Command palette (Ctrl+K): every section, action, tweak and category
 ===================================================================== */
 const PAL = { items: [], idx: 0 };
-const PAGE_ICON = { home: "heart", check: "shieldok", game: "gamepad", tidy: "broken", programs: "package", clean: "clean", memory: "memory", disk: "pie", large: "weight", dupes: "copy", procs: "cpu", startup: "rocket", sysinfo: "board", gpu: "gpu", wupd: "wupd", network: "network", nmerge: "merge", bench: "bench", ext: "puzzle", pass: "lock", av: "shieldq", bsod: "alert", recover: "history", tweaks: "tweaks", debloat: "broom", optimize: "optimize", repair: "repair", history: "undo", restore: "lifebuoy", logs: "logs", settings: "settings", credits: "credits" };
-const PAGE_SUB = { home: "hm.sub", game: "gm.sub", tidy: "td.sub", programs: "pr.sub", clean: "clean.sub", memory: "mem.sub", disk: "da.sub", large: "lf.sub", dupes: "dup.sub", procs: "pm.sub", startup: "su.sub", sysinfo: "si.sub", gpu: "gp.sub", wupd: "wu.sub", network: "net.sub", nmerge: "nm.sub", bench: "bn.sub", ext: "bx.sub", pass: "ps.sub", av: "av.sub", bsod: "bs.sub", recover: "rf.sub", tweaks: "tw.sub", debloat: "db.sub", check: "ck.sub", optimize: "opt.sub", repair: "rep.sub", history: "hi.sub", restore: "rc.sub", logs: "lg.sub", settings: "set.sub", credits: "cr.role" };
+const PAGE_ICON = { home: "heart", check: "shieldok", game: "gamepad", tidy: "broken", programs: "package", clean: "clean", memory: "memory", disk: "pie", large: "weight", dupes: "copy", procs: "cpu", startup: "rocket", sysinfo: "board", gpu: "gpu", oled: "oled", wupd: "wupd", network: "network", nmerge: "merge", bench: "bench", ext: "puzzle", pass: "lock", av: "shieldq", bsod: "alert", recover: "history", tweaks: "tweaks", debloat: "broom", optimize: "optimize", repair: "repair", history: "undo", restore: "lifebuoy", logs: "logs", settings: "settings", credits: "credits" };
+const PAGE_SUB = { home: "hm.sub", game: "gm.sub", tidy: "td.sub", programs: "pr.sub", clean: "clean.sub", memory: "mem.sub", disk: "da.sub", large: "lf.sub", dupes: "dup.sub", procs: "pm.sub", startup: "su.sub", sysinfo: "si.sub", gpu: "gp.sub", oled: "ol.sub", wupd: "wu.sub", network: "net.sub", nmerge: "nm.sub", bench: "bn.sub", ext: "bx.sub", pass: "ps.sub", av: "av.sub", bsod: "bs.sub", recover: "rf.sub", tweaks: "tw.sub", debloat: "db.sub", check: "ck.sub", optimize: "opt.sub", repair: "rep.sub", history: "hi.sub", restore: "rc.sub", logs: "lg.sub", settings: "set.sub", credits: "cr.role" };
 function palSources() {
   const items = [];
   PAGES.forEach((p, i) => items.push({ g: "pal.g.pages", icon: PAGE_ICON[p], title: t("nav." + p), sub: t(PAGE_SUB[p]), hint: i < 9 ? "Ctrl " + (i + 1) : "", kw: p, run: () => go(p) }));
@@ -13397,6 +14188,7 @@ function palSources() {
   act("folder", "pal.a.logs", () => api.logOpenFolder(), "log folder");
   act("network", "pal.a.dnsFlush", () => netFlush(), "dns flush cache");
   act("bolt", "pal.a.dnsTest", () => { go("network"); setTimeout(netTest, 80); }, "dns speed test benchmark");
+  act("oled", "pal.a.oled", async () => { go("oled"); await loadOled(true); const d = olD(); if (d) otStart(d); }, "oled monitor dead pixel burn-in test screen");
   act("board", "pal.a.siCopy", () => { go("sysinfo"); siCopyWhenReady(); }, "system information specs copy report");
   act("calendar", "pal.a.auto", () => go("settings"), "automatic cleaning schedule");
   act("report", "pal.a.pcReport", () => { go("sysinfo"); makeReport(); }, "pc report export html health");
@@ -14476,8 +15268,8 @@ const PURPOSES = [
   { id: "all", icon: "list", start: "home", pages: null },
   { id: "clean", icon: "clean", start: "clean", pages: ["home", "clean", "memory", "disk", "dupes", "tidy", "recover", "programs", "history", "restore", "logs"] },
   { id: "speed", icon: "tweaks", start: "tweaks", pages: ["home", "tweaks", "debloat", "startup", "procs", "optimize", "memory", "game", "check", "history", "restore", "logs"] },
-  { id: "health", icon: "heart", start: "home", pages: ["home", "check", "sysinfo", "gpu", "wupd", "bsod", "av", "ext", "optimize", "bench", "repair", "network", "history", "restore", "logs"] },
-  { id: "game", icon: "gamepad", start: "game", pages: ["home", "game", "gpu", "bench", "network", "memory", "procs", "startup", "tweaks", "optimize", "history"] },
+  { id: "health", icon: "heart", start: "home", pages: ["home", "check", "sysinfo", "gpu", "oled", "wupd", "bsod", "av", "ext", "optimize", "bench", "repair", "network", "history", "restore", "logs"] },
+  { id: "game", icon: "gamepad", start: "game", pages: ["home", "game", "gpu", "oled", "bench", "network", "memory", "procs", "startup", "tweaks", "optimize", "history"] },
   { id: "easy", icon: "sparkle", start: "home", pages: "easy" },
 ];
 const purposeOf = () => PURPOSES.find(p => p.id === S.settings.purpose) || PURPOSES[0];
@@ -15418,10 +16210,12 @@ const Mock = (() => {
     // 3.4
     ["paging-exec-off", "perf", "sb"], ["ntfs-lastaccess-off", "perf", "sb"], ["icon-cache-large", "perf", "se"], ["hover-fast", "perf", ""], ["keyboard-fast", "perf", ""],
     ["gpu-tdr-longer", "perf", "csb"], ["timer-res-global", "perf", "sb"],
-    // n: new in this version (4.21)
-    ["mpo-off", "gaming", "csbn"], ["power-throttling-off", "perf", "sbn"], ["sysmain-off", "perf", "csbn"], ["ntfs-8dot3-off", "perf", "sbn"],
-    ["wu-drivers-off", "system", "sn"], ["storage-sense", "system", "n"], ["snap-assist-off", "look", "n"],
-    ["alttab-no-tabs", "look", "en"], ["this-pc-desktop", "look", "en"],
+    ["mpo-off", "gaming", "csb"], ["power-throttling-off", "perf", "sb"], ["sysmain-off", "perf", "csb"], ["ntfs-8dot3-off", "perf", "sb"],
+    ["wu-drivers-off", "system", "s"], ["storage-sense", "system", ""], ["snap-assist-off", "look", ""],
+    ["alttab-no-tabs", "look", "e"], ["this-pc-desktop", "look", "e"],
+    // n: new in this version (4.29)
+    ["auto-hdr", "gaming", "n"], ["vrr-windowed", "gaming", "n"], ["taskbar-autohide", "look", "n"], ["desktop-icons-off", "look", "en"], ["font-grayscale", "look", "n"], ["wallpaper-black", "look", "n"],
+    ["screen-off-5", "system", "n"], ["hdr-video", "system", "n"],
   ];
   const twOn = { "game-mode": true, "clock-24h": true, "dark-mode": true, "file-ext": true, "telemetry-off": true, "hags": true, "end-task": true, "nvidia-opt": true, "net-opt": false };
   const twState = id => {
@@ -15676,7 +16470,7 @@ const Mock = (() => {
       { id: "privacy", icon: "lock", ids: ["telemetry-off", "activity-off", "consumer-off", "location-off", "copilot-off", "recall-off", "start-recs-off", "settings-ads-off", "bing-off", "lockscreen-tips-off", "appcompat-off", "ceip-off", "typing-insights-off", "spotlight-off", "explorer-ads-off", "wifi-sense-off", "recent-files-off", "edge-shortcut-off", "edge-bg-off"] },
       { id: "ultimate", icon: "bolt", ids: ["telemetry-off", "activity-off", "consumer-off", "start-recs-off", "settings-ads-off", "bing-off", "lockscreen-tips-off", "appcompat-off", "ceip-off", "explorer-ads-off", "edge-shortcut-off", "file-ext", "end-task", "sticky-keys-off", "autoplay-off", "copy-details", "menu-delay", "shutdown-fast", "game-mode", "gamebar-off", "hags", "windowed-opt", "games-priority", "mouse-accel-off", "nvidia-opt", "ducking-off", "win32-priority", "bg-apps-off", "startup-delay-off", "search-low-priority", "net-throttle-off", "edge-bg-off", "location-off", "copilot-off", "recall-off", "typing-insights-off", "spotlight-off", "wifi-sense-off", "recent-files-off", "animations-off", "transparency-off", "folder-discovery-off", "home-gallery-off", "store-openwith-off", "multi-select-menu", "full-path-title", "logon-blur-off", "detailed-bsod", "verbose-status", "long-paths", "shortcut-suffix-off"] },
     ],
-    tweakList: async () => TWM.map(([id, group, f]) => ({ id, group, new: f.includes("n"), newIn: f.includes("n") ? "4.21" : undefined, rec: f.includes("r"), risk: f.includes("!") ? "risky" : f.includes("c") ? "caution" : "",
+    tweakList: async () => TWM.map(([id, group, f]) => ({ id, group, new: f.includes("n"), newIn: f.includes("n") ? "4.29" : undefined, rec: f.includes("r"), risk: f.includes("!") ? "risky" : f.includes("c") ? "caution" : "",
       reboot: f.includes("b"), explorer: f.includes("e"), oneWay: f.includes("o"), sys: f.includes("s") })),
     tweakStates: async () => {
       const slow = new Set(["defender-rtp-off", "copilot-off", "bitlocker-off", "net-opt", "debloat", "gaming-apps-off"]);
@@ -16066,6 +16860,14 @@ const Mock = (() => {
       if (old !== hz) window.__gpRateT = setTimeout(() => { d.hz = old; window.__gpRate = null; window.__ev("gpu-refresh", { display: name, reverted: true, hz: old, ok: true }); }, q.get("fast") ? 1800 : 15000);
       return { ok: true, seconds: q.get("fast") ? 2 : 15 };
     },
+    // the OLED page: the first screen is an OLED with HDR, the second a plain LCD whose brightness does not answer
+    oledState: async () => { const o = window.__oled = window.__oled || { hdr: false, bright: 100 };
+      return mockGpu.displays.map((d, i) => i ? { ...d, oled: "", hdr: { can: false, on: false, bits: 8 }, bright: { ok: false, now: 0 }, inches: 23.8 }
+        : { ...d, monitor: "PG27AQDM", oled: q.get("oled") === "ask" ? "" : "yes", year: 2024, inches: 26.5, maxNits: 1015, hdr: { can: true, on: o.hdr, bits: 10 }, bright: { ok: true, now: o.bright } }); },
+    oledSetHDR: async (n, on) => { (window.__olCalls = window.__olCalls || []).push("hdr:" + on); await new Promise(r => setTimeout(r, 40)); if (q.get("oled") === "fail") return { ok: false, error: "This screen (or its cable) has no HDR" }; window.__oled.hdr = on; return { ok: true }; },
+    oledSetBrightness: async (n, v) => { (window.__olCalls = window.__olCalls || []).push("bright:" + v); await new Promise(r => setTimeout(r, 40)); window.__oled.bright = v; return { ok: true }; },
+    oledFull: async (n, on) => { (window.__olCalls = window.__olCalls || []).push("full:" + on); return !(on && q.get("oled") === "nofull"); },
+    openDisplaySettings: async () => { window.__dispSet = true; return true; },
     gpuKeepRefresh: async name => { if (!window.__gpRate || window.__gpRate.name !== name) return false; clearTimeout(window.__gpRateT); window.__gpKept = window.__gpRate; window.__gpRate = null; return true; },
     gpuOpenBackups: async () => true,
     gpuOpenDetails: async u => { window.__notes = u; return true; },

@@ -88,6 +88,7 @@ var win struct {
 	quitting atomic.Bool // Exit was chosen in the tray menu: closing really ends the app
 	max      atomic.Bool
 	memLow   atomic.Bool // minimized: WebView2's memory target is low
+	full     atomic.Bool // the OLED test covers a whole screen: no borders at all
 	msgShow  uint32      // "come to the front", sent by a second copy of the app
 	msgTBar  uint32      // "TaskbarCreated": Explorer restarted, the tray icon must be added again
 	msgAuto  uint32      // "clean now", sent by the copy the automatic cleaning task started
@@ -148,7 +149,7 @@ func frameY(hwnd uintptr) int32 { return metric(hwnd, 33) + metric(hwnd, 92) }
 // topStrip: pixels left above the page for resizing from the top edge (the
 // rest of the border is Windows' own). None when maximized.
 func topStrip(hwnd uintptr) int {
-	if !win.own.Load() || zoomed(hwnd) {
+	if !win.own.Load() || win.full.Load() || zoomed(hwnd) {
 		return 0
 	}
 	return max(int(frameY(hwnd)/2), 3)
@@ -166,6 +167,9 @@ func iconic(hwnd uintptr) bool {
 
 // winHook sees every message of the main window first.
 func winHook(hwnd, msg, wp, lp uintptr) (uintptr, bool) {
+	if win.full.Load() && (msg == wmNCCalcSize || msg == wmNCHitTest) {
+		return 0, false // a plain borderless window: all of it is the page
+	}
 	switch msg {
 	case wmNCCalcSize:
 		if wp == 0 || !win.own.Load() {
