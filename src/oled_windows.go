@@ -156,6 +156,7 @@ func oledSetHDR(dev string, on bool) gpuResult {
 	}
 	for i := 0; i < 20; i++ { // the screen goes black for a moment while it changes
 		if now, _ := readHDR(n); now.On == on {
+			time.Sleep(2 * time.Second) // it does not answer about its brightness until the picture is back
 			return gpuResult{OK: true}
 		}
 		time.Sleep(200 * time.Millisecond)
