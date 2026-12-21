@@ -3,6 +3,86 @@
 Every version has an English and a Bulgarian list. The app shows the list of
 a new version before it updates, and once after updating.
 
+## 4.29.0 — 2026-12-21
+
+### English
+#### New section: OLED
+Test your monitor, then give it the settings that suit what you do. It is made for OLED, and works with any monitor. In the menu under Graphics card, in the Gaming and PC health focus, and in the search (Ctrl+K → "Test the monitor").
+
+#### The screen at a glance
+- For each screen: whether it is an OLED, size, resolution, refresh rate, HDR, bits per colour, the brightest it can go, the year it was made and how it is connected.
+- The app reads this from the monitor itself (its EDID) and knows most OLED models by name. When a monitor does not say, you can: "It is OLED" is remembered for that monitor.
+- It tells you when the picture is not at the native resolution or the refresh rate is below the highest.
+
+#### Panel test
+- **11 patterns over the whole screen**, about 2 minutes: black, white, red, green, blue, gray, near black, gradients, the darkest you can see, text and motion. The window covers the taskbar and every corner, on whichever screen you choose, and goes back exactly to where it was.
+- **You mark, the app explains.** No program can see what a panel really shows, so you click on what looks wrong: a dot, a line, a shadow or a tinted patch. From the colours it shows on, the app says what it is: dead pixel, dead subpixel, stuck pixel, faulty line, shadow, tint — or probably just dust.
+- **Burn-in is told apart from a temporary shadow.** The first time, a shadow is called possibly temporary, with what to do. If it is still in the same place in the next test, it is shown as burn-in, with the warranty to check.
+- **A map of the screen** with the marked places, the date, and what is new since the previous test. The last 5 tests of each monitor are kept.
+- It counts the frames the screen really draws and says when they are fewer than the refresh rate set.
+- Everything by keyboard: Space — next, arrows — back and moving the panel, H — hide it, Esc — stop.
+
+#### The best settings for seven uses
+- **Every day, Games, Competitive games, Films and series, Streams and video, Work and text, Panel care.** Each has its own list, with why next to every setting, what it is now and what it will be.
+- **Apply all** with one button, or **Apply selected** with only what you tick. What is already right is shown as done and left alone.
+- **Refresh rate**: the highest for games; for films the highest that divides by 24, for streams by 60, so motion is even. It asks to be kept and goes back by itself after 15 seconds.
+- **HDR** on for games and films, off for the rest. **Brightness** set in the monitor itself (DDC/CI), as a starting point for a normally lit room.
+- **Put back as it was** returns everything this page changed: refresh rate, HDR, brightness and tweaks. What you had already set yourself stays.
+- If something cannot be changed, the reason is next to it and the rest still goes on.
+- **In the monitor's own menu**: a checklist of what Windows cannot set (pixel shift, pixel refresh, logo dimming, uniform brightness, HDR mode, colour temperature, RGB range, Adaptive Sync), chosen for the use, to tick off as you do it.
+
+#### Eight new tweaks
+Also in Tweaker, each with an exact undo:
+- Hide the taskbar by itself · Turn the screen off after 5 minutes · Black desktop (your picture is kept and comes back) · Hide the desktop icons
+- Grayscale font smoothing (removes the coloured edges on OLED letters) · Auto HDR for games · Variable refresh rate for more games · HDR for video in apps
+- The black desktop leaves a slideshow, Spotlight or a picture for each screen alone: Windows does not let those be put back exactly.
+
+#### Fixed
+- Turning off "Optimizations for windowed games" put back the whole DirectX setting as it once was, together with other choices made since. It now touches only its own part, also when it was turned on by an older version.
+
+#### Good to know
+- Brightness needs DDC/CI turned on in the monitor's menu; laptop panels and some docks do not have it. The page then says what to set by hand.
+- Not tried on a real OLED monitor: the full screen, the colours to the last corner and the tweaks are tested on a real Windows machine, which has neither HDR nor a monitor with DDC/CI.
+
+### Български
+#### Нов раздел: OLED
+Тествай монитора си и му дай настройките, които подхождат на това, което правиш. Направен е за OLED, но работи с всеки монитор. В менюто е под „Видеокарта“, във фокусите „Игри“ и „Здраве на PC“, и в търсенето (Ctrl+K → „Тествай монитора“).
+
+#### Екранът с един поглед
+- За всеки екран: дали е OLED, размер, резолюция, честота, HDR, битове на цвят, най-високата яркост, годината на производство и как е свързан.
+- Програмата чете това от самия монитор (неговия EDID) и познава повечето OLED модели по име. Когато мониторът не казва, може ти: „OLED е“ се помни за този монитор.
+- Казва ти, когато картината не е на родната си резолюция или честотата е под най-високата.
+
+#### Тест на панела
+- **11 картини на цял екран**, около 2 минути: черно, бяло, червено, зелено, синьо, сиво, почти черно, преливания, най-тъмното, което виждаш, текст и движение. Прозорецът покрива лентата и всеки ъгъл, на екрана, който избереш, и се връща точно където беше.
+- **Ти отбелязваш, програмата обяснява.** Никоя програма не може да види какво наистина свети панелът, затова щракваш върху това, което изглежда нередно: точка, линия, сянка или петно с друг цвят. От цветовете, на които се вижда, програмата казва какво е: мъртъв пиксел, мъртъв подпиксел, светещ пиксел, повредена линия, сянка, оттенък — или вероятно просто прашинка.
+- **Изгарянето се различава от временна сянка.** Първия път сянката се нарича „може да е временна“ и пише какво да направиш. Ако при следващия тест е на същото място, показва се като изгаряне, с гаранцията, която да провериш.
+- **Карта на екрана** с отбелязаните места, датата и какво е ново след предишния тест. Пазят се последните 5 теста на всеки монитор.
+- Брои колко кадъра наистина рисува екранът и казва, когато са по-малко от зададената честота.
+- Всичко става и с клавиатура: интервал — напред, стрелки — назад и местене на панела, H — скрива го, Esc — спира.
+
+#### Най-добрите настройки за седем употреби
+- **Всеки ден, Игри, Състезателни игри, Филми и сериали, Стриймове и видео, Работа и текст, Пазене на панела.** Всяка има свой списък, с причина до всяка настройка, какво е сега и какво ще стане.
+- **Приложи всички** с един бутон или **Приложи избраните** само с това, което си отметнал. Каквото вече е наред, се показва като готово и не се пипа.
+- **Честота**: най-високата за игри; за филми най-високата, която се дели на 24, за стриймове на 60, за да е равно движението. Иска потвърждение и се връща сама след 15 секунди.
+- **HDR** — включен за игри и филми, изключен за останалото. **Яркостта** се слага в самия монитор (DDC/CI) като начална точка за нормално осветена стая.
+- **Върни както беше** връща всичко, което тази страница е променила: честота, HDR, яркост и настройки. Каквото си бил сложил сам, остава.
+- Ако нещо не може да се смени, причината е до него, а останалото продължава.
+- **В менюто на самия монитор**: списък с това, което Windows не може да зададе (изместване и опресняване на пикселите, затъмняване на лога, равномерна яркост, режим на HDR, цветова температура, обхват на RGB, Adaptive Sync), подбран според употребата, за отмятане.
+
+#### Осем нови настройки
+Има ги и в Tweaker, всяка с точно връщане:
+- Скривай лентата сама · Изключвай екрана след 5 минути · Черен работен плот (картинката ти се пази и се връща) · Скрий иконите на работния плот
+- Сиво изглаждане на шрифта (маха цветните ръбове по буквите при OLED) · Auto HDR за игри · Променлива честота и за други игри · HDR за видео в приложения
+- Черният работен плот не пипа слайдшоу, Spotlight или различна картинка на всеки екран: Windows не дава те да се върнат точно.
+
+#### Поправено
+- Изключването на „Оптимизации за игри в прозорец“ връщаше цялата настройка на DirectX такава, каквато е била някога, заедно с други избори, направени после. Сега пипа само своята част, и когато е била включена от по-стара версия.
+
+#### Добре е да знаеш
+- За яркостта трябва DDC/CI да е включен в менюто на монитора; екраните на лаптопи и някои докинг станции го нямат. Тогава страницата казва какво да сложиш на ръка.
+- Не е пробвано на истински OLED монитор: целият екран, цветовете до последния ъгъл и настройките са тествани на истинска Windows машина, която няма нито HDR, нито монитор с DDC/CI.
+
 ## 4.28.5 — 2026-12-20
 
 ### English

@@ -39,10 +39,11 @@ Needs Windows 10 or 11 (64-bit) and the WebView2 Runtime, which Windows 11 alrea
 | **Debloat** | Everything [Win11Debloat](https://github.com/Raphire/Win11Debloat) by Raphire does, built in: 97 changes plus 12 of the app's own (telemetry, ads, Bing and Copilot, Recall, widgets, the taskbar, Start, File Explorer, Windows Update…) and 162 Store and maker apps to remove, with its recommended choice, presets and taking back |
 | **Check** | Are the tweaks and Debloat working? What Windows changed back, the services Windows needs, crashes, freezes and blue screens that began after the changes (with the likely change and Undo), protection, updates, the internet — checked by itself once a day |
 | **Modes** | Balanced, Games or Saver in one click on PC health — the power plan, Windows' background work and game mode together |
-| **Tweaker** | About 100 Windows tweaks and one-click presets (Essential, Gaming, Privacy, Ultimate); switching one off brings back exactly what you had |
+| **Tweaker** | Over 100 Windows tweaks and one-click presets (Essential, Gaming, Privacy, Ultimate); switching one off brings back exactly what you had |
 | **Memory and game mode** | Free RAM; close the programs you choose while you play and start them again after — by hand or by itself when any game starts, with memory freed as the game starts and after it closes; a frame counter (FPS, 1% low, frame time) with a small box above the game, through Intel's [PresentMon](https://github.com/GameTechDev/PresentMon) — downloaded on request, nothing is injected into the game |
 | **Disks** | Disk Analyzer (with "What can I delete?"), disk health (S.M.A.R.T., what the errors mean and what helps), TRIM and defragmentation, duplicates, empty folders, broken shortcuts |
 | **Graphics card** | Live sensors (temperature, power, fans, clocks on NVIDIA), checks (refresh rate, PCIe lanes, Resizable BAR, HAGS), go back to an older driver or download one from NVIDIA, and remove the driver like DDU — with a copy to put it back |
+| **OLED** | Tests the panel with 11 full-screen patterns (dead and stuck pixels, burn-in, tint, banding, motion): you mark what is wrong, the app says what it is and what is new since last time. Then the best refresh rate, HDR, brightness and Windows settings for games, films, streams, work or panel care — all with one button or only the ones you choose, and back again |
 | **Updates** | Search for Windows and driver updates and install the ones you tick, with a restore point and a log — through Windows Update itself |
 | **System info** | Processor, graphics card, memory sticks, motherboard, drives, monitors, security and battery — with tips (XMP, old drivers) and a report to copy |
 | **Network** | Switch DNS (Cloudflare recommended, Google, AdGuard…) after a speed test that shows the fastest for you; a connection check (ping, jitter, lost packets); ping to Counter-Strike 2, Fortnite and League of Legends servers by region; flush the DNS cache |
@@ -72,6 +73,7 @@ Needs Windows 10 or 11 (64-bit) and the WebView2 Runtime, which Windows 11 alrea
 <img src="docs/screenshots/disk.png" width="430" alt="Disk Analyzer">
 <img src="docs/screenshots/sysinfo.png" width="430" alt="System info">
 <img src="docs/screenshots/gpu.png" width="430" alt="Graphics card">
+<img src="docs/screenshots/oled.png" width="430" alt="OLED">
 <img src="docs/screenshots/updates.png" width="430" alt="Updates">
 <img src="docs/screenshots/network.png" width="430" alt="Network and DNS">
 <img src="docs/screenshots/merge.png" width="430" alt="Merge connections">

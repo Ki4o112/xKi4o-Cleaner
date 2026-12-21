@@ -372,7 +372,7 @@ async def main():
         await pg.evaluate("(() => { const o = LG.v.ops.find(x => x.state === 'error'); document.querySelector(`#lgOps [data-op=\"${o.id}\"]`).click(); })()")
         await wait_for(pg, "document.querySelector('#lgDet .st-pill.error')")
         await pg.click("#lgCopy")
-        ok = await wait_for(pg, "(window.__copied || '').includes('Ultimate Performance') && window.__copied.includes('Version 4.28.5')", 3000)
+        ok = await wait_for(pg, "(window.__copied || '').includes('Ultimate Performance') && window.__copied.includes('Version 4.29.0')", 3000)
         check("logs: 'Copy report' puts a full report on the clipboard", ok, await pg.evaluate("(window.__copied || '').slice(0, 200)"))
         await pg.select_option("#lgKind", "dupes")
         n = await wait_for(pg, "LG.v.ops.length > 0 && LG.v.ops.every(o => o.kind === 'dupes')")
@@ -665,7 +665,7 @@ async def main():
         await pg.click("#updToggle")
         check("updates: the check can be turned off (and it is saved)", await wait_for(pg, "S.settings.updates === false"))
         await pg.click("#updNews")
-        check("updates: 'What's new' shows this version's changes", await wait_for(pg, "(document.querySelector('#shBody .upd-notes') || {}).textContent && document.querySelector('#shBody .upd-notes').textContent.includes('По-малко памет и по-бързи обновления')"))
+        check("updates: 'What's new' shows this version's changes", await wait_for(pg, "(document.querySelector('#shBody .upd-notes') || {}).textContent && document.querySelector('#shBody .upd-notes').textContent.includes('Нова страница OLED')"))
         check("no page errors (updates)", not pg.errs, pg.errs)
         # 22. PC health: a score, the cards, and "Do all recommended" through the queue
         await pg.close()
@@ -1032,7 +1032,7 @@ async def main():
         await pg.close()
         # 43. 3.3: Updates — Windows Update and drivers, searched and installed from the app
         pg = await page(b, "?lang=en&fast=1", w=1440, h=900, start="wupd")
-        check("updates: in the menu after the Graphics card", await pg.evaluate("(l => l.indexOf('wupd') === l.indexOf('gpu') + 1)([...document.querySelectorAll('.nav [data-page]')].map(x => x.dataset.page))"))
+        check("oled, then updates: in the menu after the Graphics card", await pg.evaluate("(l => l.indexOf('wupd') === l.indexOf('gpu') + 2 && l.indexOf('oled') === l.indexOf('gpu') + 1)([...document.querySelectorAll('.nav [data-page]')].map(x => x.dataset.page))"))
         ok = await wait_for(pg, "WU.st && WU.st.searched && document.querySelectorAll('#wuBody .wu-row').length === 5", 6000)
         check("updates: the first visit checks by itself and lists them", ok)
         hero = await pg.text_content("#wuBody .wu-hero")
@@ -1253,7 +1253,7 @@ async def main():
         pg = await page(b, "?lang=en&fast=1&last=4.3.0", start=None)
         ok = await wait_for(pg, "!!document.querySelector('#shBody .upd-notes')", 9000)
         heads = await pg.evaluate("[...document.querySelectorAll('#shBody .upd-v')].map(h => h.textContent)") if ok else []
-        check("what's new: from 4.3.0 every newer version, newest first", heads[:2] == ["4.28.5", "4.28.4"] and heads[-1] == "4.4.0" and "4.3.0" not in heads, heads)
+        check("what's new: from 4.3.0 every newer version, newest first", heads[:2] == ["4.29.0", "4.28.5"] and heads[-1] == "4.4.0" and "4.3.0" not in heads, heads)
         check("what's new: the title says from which version", "from 4.3.0" in (await pg.text_content("#shTitle") or ""))
         await pg.close()
         # 4.7: junk reminder, new startup program, Optimize for games, last games, hardware rank

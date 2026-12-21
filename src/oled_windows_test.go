@@ -1,16 +1,8 @@
 package main
 
 import (
-	"bufio"
-	"crypto/rand"
-	"encoding/base64"
-	"encoding/binary"
 	"encoding/json"
 	"fmt"
-	"io"
-	"net"
-	"net/http"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -121,111 +113,28 @@ func TestDirectXTweaksApart(t *testing.T) {
 	}
 }
 
-// devTools talks to the page over WebView2's debugging port (a small
-// WebSocket client: text frames only, enough for Runtime.evaluate).
-type devTools struct {
-	c  net.Conn
-	r  *bufio.Reader
-	id int
-}
-
-func dialDevTools(t *testing.T, port int) *devTools {
-	t.Helper()
-	var pages []struct {
-		Type string `json:"type"`
-		WS   string `json:"webSocketDebuggerUrl"`
-	}
-	for i := 0; i < 60; i++ {
-		if resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/json", port)); err == nil {
-			_ = json.NewDecoder(resp.Body).Decode(&pages)
-			resp.Body.Close()
-		}
-		for _, p := range pages {
-			u, err := url.Parse(p.WS)
-			if p.Type != "page" || err != nil || p.WS == "" {
-				continue
-			}
-			c, err := net.Dial("tcp", u.Host)
-			if err != nil {
-				t.Fatal(err)
-			}
-			key := make([]byte, 16)
-			_, _ = rand.Read(key)
-			fmt.Fprintf(c, "GET %s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: %s\r\n\r\n", u.Path, u.Host, base64.StdEncoding.EncodeToString(key))
-			r := bufio.NewReader(c)
-			resp, err := http.ReadResponse(r, nil)
-			if err != nil || resp.StatusCode != 101 {
-				t.Fatalf("devtools: %v %v", err, resp)
-			}
-			return &devTools{c: c, r: r}
-		}
-		time.Sleep(time.Second)
-	}
-	t.Fatal("the page's debugging port did not answer")
-	return nil
-}
-
-func (d *devTools) eval(t *testing.T, js string) any {
-	t.Helper()
-	d.id++
-	msg, _ := json.Marshal(map[string]any{"id": d.id, "method": "Runtime.evaluate", "params": map[string]any{"expression": js, "awaitPromise": true, "returnByValue": true}})
-	f := []byte{0x81, 0x80 | 127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0} // a masked text frame, the mask all zero
-	binary.BigEndian.PutUint64(f[2:], uint64(len(msg)))
-	_ = d.c.SetDeadline(time.Now().Add(60 * time.Second))
-	if _, err := d.c.Write(append(f, msg...)); err != nil {
-		t.Fatal(err)
-	}
-	for {
-		var body []byte
-		for fin := false; !fin; {
-			h := make([]byte, 2)
-			if _, err := io.ReadFull(d.r, h); err != nil {
-				t.Fatal(err)
-			}
-			fin = h[0]&0x80 != 0
-			n := uint64(h[1] & 0x7F)
-			if ext := map[uint64]int{126: 2, 127: 8}[n]; ext > 0 {
-				b := make([]byte, 8)
-				if _, err := io.ReadFull(d.r, b[8-ext:]); err != nil {
-					t.Fatal(err)
-				}
-				n = binary.BigEndian.Uint64(b)
-			}
-			part := make([]byte, n)
-			if _, err := io.ReadFull(d.r, part); err != nil {
-				t.Fatal(err)
-			}
-			body = append(body, part...)
-		}
-		var m struct {
-			ID     int `json:"id"`
-			Result struct {
-				Result struct {
-					Value any `json:"value"`
-				} `json:"result"`
-				Ex any `json:"exceptionDetails"`
-			} `json:"result"`
-		}
-		if json.Unmarshal(body, &m) != nil || m.ID != d.id {
-			continue
-		}
-		if m.Result.Ex != nil {
-			t.Fatalf("%s: %v", js, m.Result.Ex)
-		}
-		return m.Result.Result.Value
-	}
-}
-
-func (d *devTools) wait(t *testing.T, js string) bool {
-	t.Helper()
-	for i := 0; i < 120; i++ {
-		if d.eval(t, "!!("+js+")") == true {
-			return true
-		}
-		time.Sleep(250 * time.Millisecond)
-	}
-	return false
-}
+// oledDrive is added to the page of the app this test builds: it goes through
+// the panel test by itself and says where it is on the app's error output.
+const oledDrive = `<script>(async () => {
+  const nap = ms => new Promise(r => setTimeout(r, ms)), until = async (what, f) => { for (let i = 0; i < 240; i++) { if (f()) return; await nap(250); } say("stuck", { what }); throw what; };
+  const say = (why, o) => api.winDiag(Object.assign({ why: "drive-" + why }, o || {}));
+  await until("boot", () => S.booted && S.info);
+  go("oled");
+  await until("page", () => OL.ds && OL.ds.length && document.getElementById("olTest"));
+  say("page", { dev: olD().name, ds: OL.ds, daily: olItems(olD(), "daily").map(x => x.id + (x.set ? " set" : x.na ? " n/a" : "")) });
+  for (const how of ["normal", "maximized"]) {
+    if (how === "maximized") { await api.winMaximize(); await nap(1500); }
+    say("before-" + how); await nap(2500);
+    otStart(olD()); await until(how, () => OT.on && document.getElementById("ot")); await nap(800);
+    for (let i = 0; i < 7; i++) {
+      OT.i = i; otPaint(); document.getElementById("ot").classList.add("quiet"); await nap(600);
+      say(how + "-" + i, { w: Math.round(innerWidth * devicePixelRatio), h: Math.round(innerHeight * devicePixelRatio) }); await nap(1500);
+    }
+    await otEnd(false); await nap(800); say("after-" + how, { left: !!document.getElementById("ot") }); await nap(2500);
+  }
+  await api.winMaximize(); await nap(1000);
+  say("end", { warn: [...document.querySelectorAll(".toast.warn")].map(x => x.textContent) });
+})();</script>`
 
 // The panel test in the real app: the window covers the whole screen (over
 // the taskbar, to the last pixel of every corner, in the pure colour) and
@@ -234,8 +143,17 @@ func TestOLEDFullScreen(t *testing.T) {
 	if os.Getenv("XKI4O_APP_TESTS") != "1" {
 		t.Skip("starts the whole app: only with XKI4O_APP_TESTS=1")
 	}
-	exe := filepath.Join(t.TempDir(), "xKi4oCleaner.exe")
-	build := exec.Command("go", "build", "-o", exe, ".")
+	dir := t.TempDir()
+	page, err := os.ReadFile(filepath.Join("ui", "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	real, _ := filepath.Abs(filepath.Join("ui", "index.html"))
+	driven, overlay, exe := filepath.Join(dir, "index.html"), filepath.Join(dir, "overlay.json"), filepath.Join(dir, "xKi4oCleaner.exe")
+	_ = os.WriteFile(driven, append(page, oledDrive...), 0o644)
+	ov, _ := json.Marshal(map[string]any{"Replace": map[string]string{real: driven}})
+	_ = os.WriteFile(overlay, ov, 0o644)
+	build := exec.Command("go", "build", "-overlay", overlay, "-o", exe, ".")
 	build.Env = append(os.Environ(), "CGO_ENABLED=0")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
@@ -244,21 +162,41 @@ func TestOLEDFullScreen(t *testing.T) {
 	_ = os.MkdirAll(filepath.Join(data, "xKi4oCleaner"), 0o755)
 	_ = os.WriteFile(filepath.Join(data, "xKi4oCleaner", "settings.json"), []byte(`{"lang":"en","askPurpose":false,"updates":false}`), 0o644)
 	cmd := exec.Command(exe)
-	cmd.Env = append(os.Environ(), "LOCALAPPDATA="+data, "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333 --remote-allow-origins=* "+os.Getenv("XKI4O_WV2_ARGS"))
+	cmd.Env = append(os.Environ(), "LOCALAPPDATA="+data, "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="+os.Getenv("XKI4O_WV2_ARGS"))
+	diag := &syncBuf{}
+	cmd.Stderr = diag
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = cmd.Process.Kill(); _ = cmd.Wait(); time.Sleep(time.Second) }()
-	d := dialDevTools(t, 9333)
-	defer d.c.Close()
-	if !d.wait(t, "typeof S !== 'undefined' && S.booted && S.info") {
-		t.Fatal("the page did not load")
+	// said waits for the page to say it is somewhere, and gives that line
+	said := func(why string) map[string]any {
+		t.Helper()
+		for i := 0; i < 1200; i++ {
+			for _, l := range strings.Split(diag.String(), "\n") {
+				var m map[string]any
+				if a := strings.Index(l, "{"); a >= 0 && json.Unmarshal([]byte(l[a:]), &m) == nil && m["why"] != nil {
+					if m["why"] == "drive-stuck" {
+						t.Fatalf("the page is stuck at %v", m["what"])
+					}
+					if m["why"] == "drive-"+why {
+						return m
+					}
+				}
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		t.Fatalf("the page never came to %q; it said:\n%s", why, diag.String())
+		return nil
 	}
+	p := said("page")
+	t.Logf("%v", p)
 	cls, _ := windows.UTF16PtrFromString("webview")
 	title, _ := windows.UTF16PtrFromString(appName)
 	h, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(title)))
-	if h == 0 {
-		t.Fatal("no window")
+	scr, ok := displayRect(fmt.Sprint(p["dev"]))
+	if h == 0 || !ok {
+		t.Fatalf("no window or screen (%v)", p["dev"])
 	}
 	place := func() (r rect) {
 		_, _, _ = procGetWindowRect.Call(h, uintptr(unsafe.Pointer(&r)))
@@ -271,59 +209,32 @@ func TestOLEDFullScreen(t *testing.T) {
 		c, _, _ := getPixel.Call(dc, uintptr(x), uintptr(y))
 		return uint32(c)
 	}
-	d.eval(t, "go('oled')")
-	if !d.wait(t, "OL.ds && OL.ds.length && document.getElementById('olTest')") {
-		t.Fatalf("the OLED page: %v", d.eval(t, "OL.err + ' ' + JSON.stringify(OL.ds)"))
-	}
-	t.Logf("the screens: %v", d.eval(t, "JSON.stringify(OL.ds)"))
-	t.Logf("daily: %v", d.eval(t, "olItems(olD(), 'daily').map(x => x.id + (x.set ? ' set' : x.na ? ' n/a: ' + x.na : '')).join('; ')"))
-	dev := d.eval(t, "olD().name").(string)
-	scr, _ := displayRect(dev)
+	l, tp, r, b := scr.Left, scr.Top, scr.Right-1, scr.Bottom-1
 	for _, how := range []string{"normal", "maximized"} {
-		if how == "maximized" {
-			d.eval(t, "api.winMaximize()")
-			time.Sleep(1500 * time.Millisecond)
-		}
-		was, max := place(), zoomed(h)
-		if max != (how == "maximized") {
-			t.Fatalf("%s: maximized is %v", how, max)
-		}
-		d.eval(t, "otStart(olD())")
-		if !d.wait(t, "OT.on && document.getElementById('ot')") {
-			t.Fatalf("%s: the test did not start (window %+v, screen %+v)", how, place(), scr)
-		}
-		time.Sleep(1200 * time.Millisecond)
-		if got := place(); got != scr {
-			t.Errorf("%s: the window is %+v, the screen %+v", how, got, scr)
-		}
-		if w := d.eval(t, "Math.round(innerWidth * devicePixelRatio) + 'x' + Math.round(innerHeight * devicePixelRatio)"); w != fmt.Sprintf("%dx%d", scr.Right-scr.Left, scr.Bottom-scr.Top) {
-			t.Errorf("%s: the page is %v", how, w)
+		said("before-" + how)
+		was := place()
+		if zoomed(h) != (how == "maximized") {
+			t.Fatalf("%s: maximized is %v", how, zoomed(h))
 		}
 		for i, want := range []uint32{0x000000, 0xFFFFFF, 0x0000FF, 0x00FF00, 0xFF0000, 0x808080, 0x0D0D0D} { // BGR
-			d.eval(t, fmt.Sprintf("OT.i = %d; otPaint(); document.getElementById('ot').classList.add('quiet')", i))
-			time.Sleep(700 * time.Millisecond)
-			for _, p := range [][2]int32{{scr.Left, scr.Top}, {scr.Right - 1, scr.Top}, {scr.Left, scr.Bottom - 1}, {scr.Right - 1, scr.Bottom - 1}, {(scr.Left + scr.Right) / 2, (scr.Top + scr.Bottom) / 2}, {(scr.Left + scr.Right) / 2, scr.Bottom - 90}} {
-				if c := pixel(p[0], p[1]); c != want {
-					t.Errorf("%s: step %d at %v is %06X, want %06X", how, i, p, c, want)
+			m := said(fmt.Sprintf("%s-%d", how, i))
+			if got := place(); got != scr || m["w"] != float64(r-l+1) || m["h"] != float64(b-tp+1) {
+				t.Errorf("%s: the window is %+v, the page %vx%v, the screen %+v", how, got, m["w"], m["h"], scr)
+			}
+			for _, at := range [][2]int32{{l, tp}, {r, tp}, {l, b}, {r, b}, {(l + r) / 2, (tp + b) / 2}, {(l + r) / 2, b - 20}} {
+				if c := pixel(at[0], at[1]); c != want {
+					t.Errorf("%s: step %d at %v is %06X, want %06X", how, i, at, c, want)
 				}
 			}
 		}
-		d.eval(t, "otEnd(false)")
-		time.Sleep(1200 * time.Millisecond)
-		if got := place(); got != was || zoomed(h) != max {
-			t.Errorf("%s: back at %+v (maximized %v), was %+v (%v)", how, got, zoomed(h), was, max)
-		}
-		if d.eval(t, "!!document.getElementById('ot')") == true {
+		if m := said("after-" + how); m["left"] == true {
 			t.Errorf("%s: the test is still on the page", how)
 		}
+		if got := place(); got != was || zoomed(h) != (how == "maximized") {
+			t.Errorf("%s: back at %+v (maximized %v), was %+v", how, got, zoomed(h), was)
+		}
 	}
-	// the buttons work after it: the window can be made normal again
-	d.eval(t, "api.winMaximize()")
-	time.Sleep(time.Second)
-	if zoomed(h) {
-		t.Error("the window stayed maximized")
-	}
-	if e := d.eval(t, "document.querySelectorAll('.toast.warn').length"); e != 0.0 {
-		t.Errorf("warnings on the page: %v", strings.TrimSpace(fmt.Sprint(d.eval(t, "[...document.querySelectorAll('.toast.warn')].map(x => x.textContent).join(' | ')"))))
+	if m := said("end"); zoomed(h) || len(m["warn"].([]any)) > 0 {
+		t.Errorf("at the end: maximized %v, warnings %v", zoomed(h), m["warn"])
 	}
 }
